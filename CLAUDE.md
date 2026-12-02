@@ -600,6 +600,22 @@ church/burial options match Typfallsmodellen. After tax, entered and shown amoun
 `pkNetMonthly`, passed to `runSimulation`; the payout tab converts at the payout start age). Verify PBB/IBB/SKIKT and the
 municipality list every December.
 
+### Savings Account Comparison.html — ISK vs kapitalförsäkring vs fondkonto vs notariatdepå
+
+Standalone, same UI and SV/EN toggle as "Compound Interest Calculator.html". Month-by-month simulation
+(`simulate(p, kind)`), deposits at the start of each month (yearly saving and lump sum in January), fees monthly,
+yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES`).
+- ISK: kapitalunderlag = (value 1 Jan + 1 Apr + 1 Jul + 1 Oct + deposits during the year) / 4
+- KF: value 1 Jan + premiums in the first half-year + 50 % of premiums in the second half
+- Both: schablonränta = max(SLR + 1 pp, 1,25 %), × 30 %. Skattefri grundnivå (`fri`) applies to the combined
+  ISK + KF base; "Annat sparande på ISK/KF" (`other`) uses it first, otherwise each form gets the whole level
+- Fondkonto: 0,4 % schablonintäkt on the value on 1 Jan × 30 %, plus 30 % on the gain at sale
+- Notariatdepå: direct shares; dividend yield `div` paid at year end, taxed 30 %, net reinvested (added to
+  the cost basis); 30 % on the gain at sale. Losses are not offset
+- First year uses the official SLR of the selected year (editable), later years the user's average (default 2,50 %)
+- Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
+  (300 000 kr in 2026 and 2027); add the next year to `RULES` and the year buttons
+
 ## Source of truth for formulas
 
 **Typfallsmodellen (`reference/Typfallsmodellen_v4.8.xlsb` + its VBA) is the first source to consult and to implement in Retirement_Planner.html** — pension rules, contributions, tax and rounding follow the workbook exactly; a planner-specific approximation is only acceptable where the workbook has no equivalent, and must be documented as such. Explanatory UI text may round or simplify (e.g. "up to 8,07 IBB"), the calculation must not.
