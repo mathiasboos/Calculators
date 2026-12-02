@@ -41,6 +41,7 @@ h1 { font-size: clamp(1.25rem, 6vw, 2.5rem); line-height: 1.1; letter-spacing: -
 .num { position: relative; flex: 1; }
 .num input { width: 100%; height: 40px; border: 1px solid var(--input); border-radius: 8px; padding: 0 40px 0 12px; font: inherit; font-variant-numeric: tabular-nums; background: #fff; color: inherit; }
 .num span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-fg); font-size: 0.875rem; pointer-events: none; }
+.num input:disabled { background: var(--muted); color: var(--muted-fg); }
 button.step { flex: none; width: 36px; height: 36px; border: 1px solid var(--input); border-radius: 6px; background: #fff; color: var(--primary); font-size: 1.125rem; line-height: 1; cursor: pointer; touch-action: manipulation; }
 button.step:hover { background: var(--primary); color: #fff; }
 input:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible, .tip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -265,7 +266,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   var state = {
     taxYear: 2027, start: 100000, regular: 2500, freq: "month", years: 20,
     ret: 7, fee: 0.3, slrMean: 2.5, slrFirst: RULES[2027].slr,
-    useFri: true, fri: RULES[2027].fri, other: 0, div: 3,
+    useFri: true, fri: RULES[2027].fri, other: 0, div: 3, goal: null,
     extra_isk: 0, extra_kf: 0, extra_fond: 0, extra_depa: 0,
     chart: "net", view: "all"
   };
@@ -321,6 +322,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         amountField("start", tr("Engångsbelopp", "Lump sum"), "start", 10000, "", "start-hint") +
         amountField("regular", tr("Regelbundet sparande", "Regular saving"), "regular", 100,
           seg("freq", [["month", tr("Per månad", "Monthly")], ["year", tr("Per år", "Yearly")]], "small"), "regular-hint") +
+        amountField("goal", tr("Sparmål efter skatt", "Savings goal after tax"), "goal", 10000,
+          '<button type="button" class="linkbtn" id="goal-reset" hidden>' + tr("Återställ", "Reset") + "</button>", "goal-note") +
         '<div class="field"><div class="lab">' + tr("Sparhorisont", "Time horizon") + '</div><div class="chips">' +
           HORIZONS.map(function (h) { return '<button type="button" class="chip" data-years="' + h + '">' + h + "</button>"; }).join("") +
           '<div class="num"><input id="years" type="text" inputmode="numeric" autocomplete="off" aria-label="' + tr("Eget antal år", "Own number of years") + '" /><span>' + tr("år", "yrs") + "</span></div></div>" +
@@ -354,7 +357,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
           '<div class="plot" id="plot"><svg id="svg" viewBox="0 0 800 340" role="img" aria-label="' + tr("Diagram, se tabellen nedan", "Chart, see the table below") + '"></svg><div class="tooltip" id="tip"></div></div>' +
           '<p class="caption" id="caption"></p></section>' +
         '<section class="card horizon"><h2>' + tr("Bäst vid olika sparhorisonter", "Best choice for different horizons") + "</h2>" +
-          '<p class="sub">' + tr("Värde efter skatt om du säljer allt vid horisontens slut. Markerat = bäst. Klicka på en rad för att välja den horisonten.", "Value after tax if you sell everything at the end of the horizon. Highlighted = best. Click a row to choose that horizon.") + "</p>" +
+          '<p class="sub" id="h-sub"></p>' +
           '<div class="scroll"><table><thead><tr id="h-thead"></tr></thead><tbody id="h-tbody"></tbody></table></div></section>' +
         '<details class="card table" id="table-card"' + (tableOpen ? " open" : "") + '><summary><h2 id="table-title"></h2></summary>' +
           '<div class="toolbar"><div class="sel"><label for="view" class="lab" style="display:block;font-size:.875rem;font-weight:500;margin-bottom:6px">' + tr("Visa", "Show") + '</label><select id="view">' +
@@ -375,22 +378,62 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   var tblCols = [], tblRows = [];
   var last;
 
-  function bestKeys(i) {
-    var o = OPTS(), max = -Infinity;
-    o.forEach(function (x) { max = Math.max(max, sims[x.key][i].net); });
-    return o.filter(function (x) { return sims[x.key][i].net >= max - 0.5; }).map(function (x) { return x.key; });
+  var req = {};      // key → regular saving used (computed from the goal in goal mode)
+  function pickBest(val, low) {
+    var o = OPTS(), ext = low ? Infinity : -Infinity;
+    o.forEach(function (x) { ext = low ? Math.min(ext, val(x.key)) : Math.max(ext, val(x.key)); });
+    return o.filter(function (x) { return Math.abs(val(x.key) - ext) <= 0.5; }).map(function (x) { return x.key; });
   }
+  function bestKeys(i) { return pickBest(function (k) { return sims[k][i].net; }, false); }
+  function withRegular(v) { var p = {}; for (var k in state) p[k] = state[k]; p.regular = v; return p; }
+  function netAt(kind, years, regular) { return simulate(withRegular(regular), kind, years)[years - 1].net; }
+  // Regular saving (per month or per year, as chosen) that gives the goal after tax at the horizon.
+  // Value after tax rises with the saving, so a bisection finds it to well within 1 öre.
+  function requiredSaving(kind, years, goal) {
+    if (netAt(kind, years, 0) >= goal) return 0;
+    var lo = 0, hi = 1000;
+    while (netAt(kind, years, hi) < goal && hi < 1e10) { lo = hi; hi *= 2; }
+    for (var k = 0; k < 80 && hi - lo > 1e-5; k++) {
+      var mid = (lo + hi) / 2;
+      if (netAt(kind, years, mid) >= goal) hi = mid; else lo = mid;
+    }
+    return hi;
+  }
+  function perTxt() { return state.freq === "month" ? tr("kr/mån", "SEK/month") : tr("kr/år", "SEK/year"); }
+  function savingTxt(v) { return formatSek(v) + (lang === "en" ? " a " + (state.freq === "month" ? "month" : "year") : (state.freq === "month" ? " i månaden" : " om året")); }
   function nameOf(key) { return OPTS().filter(function (x) { return x.key === key; })[0].name; }
   function namesOf(keys) { return keys.map(nameOf).join(" = "); }
   function yearsTxt(n) { return n + " " + (n === 1 ? tr("år", "year") : tr("år", "years")); }
 
   function render() {
     var s = state, o = OPTS();
-    var H = Math.max(s.years, HORIZONS[HORIZONS.length - 1]);
-    o.forEach(function (x) { sims[x.key] = simulate(s, x.key, H); });
     var n = s.years, i = n - 1;
+    var goalMode = s.goal !== null;
+    var H = Math.max(n, HORIZONS[HORIZONS.length - 1]);
+    o.forEach(function (x) {
+      req[x.key] = goalMode ? requiredSaving(x.key, n, s.goal) : s.regular;
+      sims[x.key] = simulate(withRegular(req[x.key]), x.key, H);
+    });
     var dep = sims.isk[i].cumDep;
-    var best = bestKeys(i);
+    var best = goalMode ? pickBest(function (k) { return req[k]; }, true) : bestKeys(i);
+    var maxNet = Math.max.apply(null, o.map(function (x) { return sims[x.key][i].net; }));
+
+    // savings goal (as in Ränta på ränta: empty = follows the result, typed = the saving is calculated)
+    var regIn = $("regular");
+    regIn.disabled = goalMode;
+    if (goalMode && document.activeElement !== regIn) regIn.value = groupDigits(String(Math.round(req[best[0]])));
+    var goalIn = $("goal");
+    if (document.activeElement !== goalIn) goalIn.value = groupDigits(String(Math.round(goalMode ? s.goal : maxNet)));
+    $("goal-reset").hidden = !goalMode;
+    var allZero = goalMode && o.every(function (x) { return req[x.key] === 0; });
+    $("goal-note").textContent = !goalMode
+      ? tr("Följer det högsta värdet efter skatt. Skriv in ett belopp, till exempel 1 000 000 kr, så räknas sparandet fram för varje sparform.",
+           "Follows the highest value after tax. Enter an amount, for example SEK 1,000,000, and the saving is calculated for each saving form.")
+      : allZero
+        ? tr("Engångsbeloppet ensamt ger redan " + formatSek(s.goal) + " efter skatt efter " + yearsTxt(n) + ", i alla sparformer.",
+             "The lump sum alone already gives " + formatSek(s.goal) + " after tax after " + yearsTxt(n) + ", in every saving form.")
+        : tr("Du behöver spara " + savingTxt(req[best[0]]) + " i " + yearsTxt(n) + " med " + namesOf(best) + " för att nå " + formatSek(s.goal) + " efter skatt.",
+             "You need to save " + savingTxt(req[best[0]]) + " for " + yearsTxt(n) + " with " + namesOf(best) + " to reach " + formatSek(s.goal) + " after tax.");
 
     // hints
     var rule = RULES[s.taxYear];
@@ -399,7 +442,10 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "Första året räknas med " + s.taxYear + " års regler, sedan samma regler med SLR-snittet nedan. Skattefri grundnivå " + formatSek(rule.fri) + ".",
       "The first year uses the " + s.taxYear + " rules, later years the same rules with the average SLR below. Tax-free basic level " + formatSek(rule.fri) + ".");
     $("start-hint").textContent = tr("Sätts in i januari " + s.taxYear + ".", "Invested in January " + s.taxYear + ".");
-    $("regular-hint").textContent = s.freq === "month"
+    $("regular-hint").textContent = goalMode
+      ? tr("Beräknat från sparmålet: det lägsta sparandet som krävs (" + namesOf(best) + "). Varje sparform visas nedan.",
+           "Calculated from the savings goal: the lowest saving needed (" + namesOf(best) + "). Each saving form is shown below.")
+      : s.freq === "month"
       ? tr("Sätts in i början av varje månad: " + formatSek(s.regular * 12) + " per år.", "Invested at the start of each month: " + formatSek(s.regular * 12) + " per year.")
       : tr("Sätts in i januari varje år.", "Invested in January every year.");
     $("regular").dataset.stepby = s.freq === "month" ? 100 : 1000;
@@ -422,10 +468,11 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "Capital you already hold on other ISK/KF uses the tax-free level first. Otherwise each saving form gets the whole level in the comparison.");
 
     // verdict
-    var top = best.length > 1 ? namesOf(best) : nameOf(best[0]);
+    var top = namesOf(best);
+    var period = s.taxYear + "–" + (s.taxYear + n - 1);
+    if (goalMode) renderGoalVerdict(best, period); else {
     var sorted = o.map(function (x) { return { k: x.key, v: sims[x.key][i].net }; }).sort(function (a, b) { return b.v - a.v; });
     var runner = sorted.filter(function (x) { return best.indexOf(x.k) < 0; })[0];
-    var period = s.taxYear + "–" + (s.taxYear + n - 1);
     $("verdict").innerHTML = tr(
       "Efter <b>" + yearsTxt(n) + "</b> (" + period + ") ger <b>" + esc(top) + "</b> mest efter skatt: <b>" + esc(formatSek(sorted[0].v)) + "</b>" +
         (runner ? ", " + esc(formatSek(sorted[0].v - runner.v)) + " mer än " + esc(nameOf(runner.k)) + "." : "."),
@@ -443,6 +490,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         }).join(" · ") + "."
       : tr("Samma sparform är bäst oavsett när du säljer under perioden.", "The same saving form is best whenever you sell during the period.") +
         " " + tr("Insatt totalt: ", "Total invested: ") + formatSek(dep) + ".";
+    }
 
     // stats
     $("stats").innerHTML = o.map(function (x) {
@@ -450,8 +498,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       var taxLine = x.key === "fond" || x.key === "depa"
         ? tr("Skatt ", "Tax ") + formatSek(r.cumTax) + tr(" löpande + ", " yearly + ") + formatSek(r.saleTax) + tr(" vid försäljning", " on sale")
         : tr("Skatt ", "Tax ") + formatSek(r.cumTax) + tr(", ingen vid uttag", ", none on withdrawal");
-      return '<div class="stat' + (isBest ? " hl" : "") + '" style="border-top-color:' + x.color + '"><div class="eyebrow">' + esc(x.name) +
-        (isBest ? '<span class="badge">' + tr("BÄST", "BEST") + "</span>" : "") + '</div><div class="v">' + esc(formatSek(r.net)) + '</div>' +
+      var head = '<div class="stat' + (isBest ? " hl" : "") + '" style="border-top-color:' + x.color + '"><div class="eyebrow">' + esc(x.name) +
+        (isBest ? '<span class="badge">' + tr("BÄST", "BEST") + "</span>" : "") + "</div>";
+      if (goalMode) return head + '<div class="v">' + esc(num.format(Math.round(req[x.key]))) + ' <span style="font-size:.75rem;font-weight:500">' + esc(perTxt()) + "</span></div>" +
+        '<div class="n">' + esc(tr("Insatt totalt ", "Invested in total ") + formatSek(r.cumDep)) + "</div>" +
+        '<div class="n">' + esc(taxLine) + "</div></div>";
+      return head + '<div class="v">' + esc(formatSek(r.net)) + '</div>' +
         '<div class="n">' + esc(taxLine) + "</div>" +
         '<div class="n">' + esc(tr("Avgifter ", "Fees ") + formatSek(r.cumFee)) + "</div></div>";
     }).join("");
@@ -459,9 +511,21 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     // horizon table
     var hs = HORIZONS.slice();
     if (hs.indexOf(n) < 0) { hs.push(n); hs.sort(function (a, b) { return a - b; }); }
-    $("h-thead").innerHTML = "<th scope=\"col\">" + tr("Horisont", "Horizon") + "</th><th scope=\"col\">" + tr("Insatt", "Invested") + "</th>" +
+    $("h-sub").textContent = goalMode
+      ? tr("Sparande (" + perTxt() + ") som krävs för att nå " + formatSek(s.goal) + " efter skatt. Markerat = lägst. Klicka på en rad för att välja den horisonten.",
+           "Saving (" + perTxt() + ") needed to reach " + formatSek(s.goal) + " after tax. Highlighted = lowest. Click a row to choose that horizon.")
+      : tr("Värde efter skatt om du säljer allt vid horisontens slut. Markerat = bäst. Klicka på en rad för att välja den horisonten.",
+           "Value after tax if you sell everything at the end of the horizon. Highlighted = best. Click a row to choose that horizon.");
+    $("h-thead").innerHTML = "<th scope=\"col\">" + tr("Horisont", "Horizon") + "</th>" + (goalMode ? "" : "<th scope=\"col\">" + tr("Insatt", "Invested") + "</th>") +
       o.map(function (x) { return '<th scope="col">' + esc(x.name) + "</th>"; }).join("");
-    $("h-tbody").innerHTML = hs.map(function (h) {
+    if (goalMode) $("h-tbody").innerHTML = hs.map(function (h) {
+      var need = {};
+      o.forEach(function (x) { need[x.key] = h === n ? req[x.key] : requiredSaving(x.key, h, s.goal); });
+      var bk = pickBest(function (k) { return need[k]; }, true);
+      return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td>" +
+        o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(need[x.key])) + "</td>"; }).join("") + "</tr>";
+    }).join("");
+    else $("h-tbody").innerHTML = hs.map(function (h) {
       var bk = bestKeys(h - 1);
       return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td><td>" + num.format(Math.round(sims.isk[h - 1].cumDep)) + "</td>" +
         o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(sims[x.key][h - 1].net)) + "</td>"; }).join("") + "</tr>";
@@ -475,17 +539,39 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     renderNote();
   }
 
+  function renderGoalVerdict(best, period) {
+    var s = state, n = s.years;
+    var sorted = OPTS().map(function (x) { return { k: x.key, v: req[x.key] }; }).sort(function (a, b) { return a.v - b.v; });
+    var runner = sorted.filter(function (x) { return best.indexOf(x.k) < 0; })[0];
+    var low = sorted[0].v, top = namesOf(best);
+    if (sorted[sorted.length - 1].v === 0) {
+      $("verdict").innerHTML = esc(tr("Engångsbeloppet räcker för att nå " + formatSek(s.goal) + " efter skatt på " + yearsTxt(n) + " i alla sparformer.",
+        "The lump sum is enough to reach " + formatSek(s.goal) + " after tax in " + yearsTxt(n) + " in every saving form."));
+    } else {
+      $("verdict").innerHTML = tr(
+        "För att nå <b>" + esc(formatSek(s.goal)) + "</b> efter skatt på <b>" + yearsTxt(n) + "</b> (" + period + ") räcker det minst med <b>" + esc(top) + "</b>: <b>" + esc(savingTxt(low)) + "</b>" +
+          (runner ? ", " + esc(formatSek(runner.v - low)) + " mindre än " + esc(nameOf(runner.k)) + "." : "."),
+        "To reach <b>" + esc(formatSek(s.goal)) + "</b> after tax in <b>" + yearsTxt(n) + "</b> (" + period + "), <b>" + esc(top) + "</b> needs the least: <b>" + esc(savingTxt(low)) + "</b>" +
+          (runner ? ", " + esc(formatSek(runner.v - low)) + " less than " + esc(nameOf(runner.k)) + "." : "."));
+    }
+    $("verdict-sub").textContent = tr("Sparande som krävs: ", "Saving needed: ") + OPTS().map(function (x) {
+      return x.name + " " + num.format(Math.round(req[x.key]));
+    }).join(" · ") + " " + perTxt() + ". " +
+      tr("Med samma sparmål är den sparform bäst som kräver lägst sparande.", "With the same goal, the best saving form is the one that needs the lowest saving.");
+  }
+
   function renderTable() {
     var s = state, o = OPTS(), n = s.years;
     var idx = []; for (var k = 0; k < n; k++) idx.push(k);
+    var goalMode = s.goal !== null;
     if (s.view === "all") {
       tblCols = [
         { label: tr("År", "Year"), value: function (i) { return i + 1; }, plain: true },
-        { label: tr("Kalenderår", "Calendar year"), value: function (i) { return s.taxYear + i; }, plain: true },
-        { label: tr("Insatt totalt", "Invested in total"), value: function (i) { return sims.isk[i].cumDep; } }
-      ].concat(o.map(function (x) {
+        { label: tr("Kalenderår", "Calendar year"), value: function (i) { return s.taxYear + i; }, plain: true }
+      ].concat(goalMode ? [] : [{ label: tr("Insatt totalt", "Invested in total"), value: function (i) { return sims.isk[i].cumDep; } }]
+      ).concat(o.map(function (x) {
         return { label: x.name, key: x.key, value: function (i) { return sims[x.key][i].net; } };
-      })).concat([{ label: tr("Bäst", "Best"), value: function (i) { return namesOf(bestKeys(i)); }, text: true }]);
+      })).concat(goalMode ? [] : [{ label: tr("Bäst", "Best"), value: function (i) { return namesOf(bestKeys(i)); }, text: true }]);
     } else {
       var key = s.view, rs = sims[key];
       var baseLab = { isk: tr("Kapitalunderlag", "Capital base"), kf: tr("Kapitalunderlag", "Capital base"), fond: tr("Värde 1 jan", "Value 1 Jan"), depa: tr("Utdelning", "Dividend") }[key];
@@ -508,11 +594,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       ];
     }
     tblRows = idx;
-    var ttl = s.view === "all" ? "" : " – " + nameOf(s.view);
+    var ttl = (s.view === "all" ? "" : " – " + nameOf(s.view)) +
+      (goalMode ? tr(", sparande enligt sparmålet", ", saving from the goal") : "");
     $("table-title").textContent = tr("År för år (" + n + " år)", "Year by year (" + n + " years)") + ttl;
     $("thead").innerHTML = tblCols.map(function (c) { return '<th scope="col">' + esc(c.label) + "</th>"; }).join("");
     $("tbody").innerHTML = idx.map(function (i) {
-      var bk = s.view === "all" ? bestKeys(i) : [];
+      var bk = s.view === "all" && !goalMode ? bestKeys(i) : [];
       return "<tr>" + tblCols.map(function (c) {
         return '<td class="' + (c.key && bk.indexOf(c.key) >= 0 ? "best" : "") + '">' + esc(cellText(c, i)) + "</td>";
       }).join("") + "</tr>";
@@ -540,7 +627,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       series = o.map(function (x) {
         return { name: x.name, color: x.color, values: pick(x.key, function (r) { return s.chart === "net" ? r.net : r.closing; }, s.start) };
       });
-      series.push({ name: tr("Insatt kapital", "Capital invested"), color: DEP_COLOR, dash: true, values: pick("isk", function (r) { return r.cumDep; }, s.start) });
+      if (s.goal !== null) series.push({ name: tr("Sparmål", "Savings goal"), color: DEP_COLOR, dash: true, values: labels.map(function () { return s.goal; }) });
+      else series.push({ name: tr("Insatt kapital", "Capital invested"), color: DEP_COLOR, dash: true, values: pick("isk", function (r) { return r.cumDep; }, s.start) });
     } else if (s.chart === "diff") {
       series = o.map(function (x) {
         return { name: x.name, color: x.color, values: [0].concat(sims[x.key].slice(0, n).map(function (r, j) { return r.net - sims.isk[j].net; })) };
@@ -552,7 +640,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     var plot = {
       labels: labels, series: series, fmt: fmt,
       title: function (j) { return j === 0 ? tr("Start, januari " + s.taxYear, "Start, January " + s.taxYear) : tr("År " + j + " (slutet av " + (s.taxYear + j - 1) + ")", "Year " + j + " (end of " + (s.taxYear + j - 1) + ")"); },
-      zero: s.chart === "diff"
+      zero: s.chart === "diff", noTop: s.goal !== null
     };
     $("chart-title").textContent = charts().filter(function (c) { return c.value === s.chart; })[0].label;
     $("caption").textContent = tr("År från start (" + s.taxYear + ")", "Years from start (" + s.taxYear + ")");
@@ -608,7 +696,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       var mx = -Infinity;
       p.series.forEach(function (sr) { if (!sr.dash) mx = Math.max(mx, sr.values[j]); });
       tip.innerHTML = "<b>" + esc(p.title(j)) + "</b>" + p.series.map(function (sr) {
-        var isTop = !sr.dash && j > 0 && sr.values[j] >= mx - 0.5 && !p.zero;
+        var isTop = !sr.dash && j > 0 && sr.values[j] >= mx - 0.5 && !p.zero && !p.noTop;
         return '<div class="t' + (isTop ? " top" : "") + '"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + sr.color + ';margin-right:6px"></i>' + esc(sr.name) + "</span><span>" + esc(p.fmt(sr.values[j])) + "</span></div>";
       }).join("");
       tip.style.display = "block";
@@ -633,14 +721,14 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<h3>Skattefri grundnivå</h3><p>Från 2026 är kapitalunderlag upp till " + formatSek(r26.fri) + " skattefritt (" + formatSek(r27.fri) + " även 2027). Nivån gäller per person, för ISK och kapitalförsäkring tillsammans. Har du redan sparande på ISK eller KF, ange det under Fler inställningar.</p>" +
       "<h3>Fondkonto</h3><p>Vinsten beskattas med 30 % först när du säljer. Varje år tas dessutom en schablonintäkt på 0,4 % av fondinnehavets värde den 1 januari upp till beskattning med 30 %, alltså 0,12 % av värdet.</p>" +
       "<h3>Notariatdepå / vanlig depå</h3><p>Aktier ägda direkt. Utdelningar beskattas med 30 % samma år (här återinvesteras resten) och vinsten med 30 % när du säljer. Ligger fonder i depån gäller i stället schablonintäkten som för fondkonto – sätt då direktavkastningen till 0 och jämför med fondkontot.</p>" +
-      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla sparformer, i löpande priser.</li><li>Årets skatt dras från kontot vid årets slut. I verkligheten betalas ISK-skatten och skatten på fondkontot via deklarationen året efter.</li><li>Första året räknas med den fastställda statslåneräntan, senare år med ditt antagna snitt. Skattefri nivå och skattesatser hålls oförändrade.</li><li>Värde efter skatt = vad du får ut om du säljer allt det året. Förluster kvittas inte, och utländsk källskatt, courtage och valutaväxling ingår inte.</li></ul>",
+      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla sparformer, i löpande priser.</li><li>Årets skatt dras från kontot vid årets slut. I verkligheten betalas ISK-skatten och skatten på fondkontot via deklarationen året efter.</li><li>Första året räknas med den fastställda statslåneräntan, senare år med ditt antagna snitt. Skattefri nivå och skattesatser hålls oförändrade.</li><li>Sparmål: det regelbundna sparandet (per månad eller per år) som ger sparmålet efter skatt vid horisontens slut, räknat för varje sparform för sig. Bäst är den som kräver lägst sparande.</li><li>Värde efter skatt = vad du får ut om du säljer allt det året. Förluster kvittas inte, och utländsk källskatt, courtage och valutaväxling ingår inte.</li></ul>",
       "<h2>How the tax is calculated</h2>" +
       "<h3>ISK – investment savings account</h3><p>The capital base is the value at the start of each quarter plus deposits during the year, divided by four. The standard income is the base times the government borrowing rate on 30 November of the previous year plus 1 percentage point (at least 1.25%), taxed at 30%. 2026: " + formatPercent(r26.slr, 2) + " + 1 = " + formatPercent(schablonRate(r26.slr), 2) + ", tax " + eff(r26) + ". 2027: " + formatPercent(r27.slr, 2) + " + 1 = " + formatPercent(schablonRate(r27.slr), 2) + ", tax " + eff(r27) + ". No tax when you sell or withdraw.</p>" +
       "<h3>Endowment insurance (kapitalförsäkring)</h3><p>Same standard rate and 30%, but the base is the value on 1 January plus premiums paid in the first half of the year and half of the premiums in the second half. The insurer deducts the tax from the account. No tax on withdrawal.</p>" +
       "<h3>Tax-free basic level</h3><p>From 2026 a capital base up to " + formatSek(r26.fri) + " is tax-free (" + formatSek(r27.fri) + " also in 2027). The level is per person, for ISK and endowment insurance together. If you already have savings on ISK or KF, enter them under More settings.</p>" +
       "<h3>Fund account</h3><p>The gain is taxed at 30% only when you sell. Each year a standard income of 0.4% of the fund holding's value on 1 January is also taxed at 30%, i.e. 0.12% of the value.</p>" +
       "<h3>Custody account (notariatdepå)</h3><p>Shares held directly. Dividends are taxed at 30% in the same year (the rest is reinvested here) and the gain at 30% when you sell. If the account holds funds, the fund standard income applies instead – set the dividend yield to 0 and compare with the fund account.</p>" +
-      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every saving form, in current prices.</li><li>The year's tax is taken from the account at year end. In reality the ISK tax and the fund-account tax are paid through the tax return the following year.</li><li>The first year uses the fixed government borrowing rate, later years your assumed average. The tax-free level and tax rates are held unchanged.</li><li>Value after tax = what you get if you sell everything that year. Losses are not offset, and foreign withholding tax, brokerage and currency exchange are not included.</li></ul>");
+      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every saving form, in current prices.</li><li>The year's tax is taken from the account at year end. In reality the ISK tax and the fund-account tax are paid through the tax return the following year.</li><li>The first year uses the fixed government borrowing rate, later years your assumed average. The tax-free level and tax rates are held unchanged.</li><li>Savings goal: the regular saving (per month or per year) that gives the goal after tax at the end of the horizon, calculated for each saving form on its own. The best is the one that needs the lowest saving.</li><li>Value after tax = what you get if you sell everything that year. Losses are not offset, and foreign withholding tax, brokerage and currency exchange are not included.</li></ul>");
   }
 
   // ─── Input sync and events ────────────────────────────────────────────────
@@ -660,7 +748,9 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       $(input.id + "-out").textContent = f(s[key]);
     });
     document.querySelectorAll("input[data-key]:not([type=range]):not([type=checkbox])").forEach(function (input) {
-      if (document.activeElement !== input) input.value = groupDigits(String(s[input.dataset.key]));
+      var k = input.dataset.key;
+      if (k === "goal" || (k === "regular" && s.goal !== null)) return;
+      if (document.activeElement !== input) input.value = groupDigits(String(s[k]));
     });
     $("useFri").checked = s.useFri;
     $("fri").disabled = !s.useFri;
@@ -687,10 +777,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         input.addEventListener("input", function () {
           input.value = groupDigits(input.value);
           var v = parseAmount(input.value);
-          state[key] = Number.isFinite(v) ? Math.max(0, v) : 0;
+          var value = Number.isFinite(v) ? Math.max(0, v) : 0;
+          if (key === "goal") state.goal = input.value.trim() === "" ? null : value;
+          else state[key] = value;
           render();
         });
-        input.addEventListener("blur", syncInputs);
+        input.addEventListener("blur", function () { syncInputs(); render(); });
       }
     });
     document.querySelectorAll("[data-seg]").forEach(function (b) {
@@ -716,6 +808,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       if (Number.isFinite(v) && v >= 1) { state.years = Math.min(MAX_YEARS, v); syncInputs(); render(); }
     });
     $("years").addEventListener("blur", syncInputs);
+    $("goal-reset").addEventListener("click", function () { state.goal = null; syncInputs(); render(); });
     $("chart").addEventListener("change", function (e) { state.chart = e.target.value; render(); });
     $("view").addEventListener("change", function (e) { state.view = e.target.value; render(); });
     document.querySelectorAll("button.step").forEach(function (button) {
@@ -760,8 +853,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("eyebrow-main").textContent = tr("Pensionslyft · Kalkylatorer", "Pensionslyft · Calculators");
     $("h1").textContent = tr("ISK, kapitalförsäkring, fondkonto eller notariatdepå?", "ISK, endowment insurance, fund account or custody account?");
     $("intro").textContent = tr(
-      "Jämför vad samma sparande ger efter skatt och avgift i fyra sparformer, för den horisont du väljer. Skatten på ISK och kapitalförsäkring följer statslåneräntan, som du kan ändra. Allt räknas i din webbläsare, och inget skickas någonstans.",
-      "Compare what the same saving gives after tax and fees in four saving forms, for the horizon you choose. The tax on ISK and endowment insurance follows the government borrowing rate, which you can change. Everything is calculated in your browser, and nothing is sent anywhere.");
+      "Jämför vad samma sparande ger efter skatt och avgift i fyra sparformer, för den horisont du väljer, eller vad du behöver spara i varje sparform för att nå ett sparmål. Skatten på ISK och kapitalförsäkring följer statslåneräntan, som du kan ändra. Allt räknas i din webbläsare, och inget skickas någonstans.",
+      "Compare what the same saving gives after tax and fees in four saving forms, for the horizon you choose, or what you need to save in each form to reach a savings goal. The tax on ISK and endowment insurance follows the government borrowing rate, which you can change. Everything is calculated in your browser, and nothing is sent anywhere.");
     $("foot").innerHTML = tr(
       "Beräkningen är en uppskattning och inte individuell rådgivning. Avkastningen är inte garanterad. Skatteregler enligt Skatteverket, statslåneräntan fastställs av Riksgälden. Kontrollera reglerna för det år du sparar.",
       "The calculation is an estimate and is not individual advice. Returns are not guaranteed. Tax rules according to the Swedish Tax Agency (Skatteverket); the government borrowing rate is set by the Swedish National Debt Office (Riksgälden). Check the rules for the year you save.");

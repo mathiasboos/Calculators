@@ -613,6 +613,11 @@ yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES
 - Notariatdepå: direct shares; dividend yield `div` paid at year end, taxed 30 %, net reinvested (added to
   the cost basis); 30 % on the gain at sale. Losses are not offset
 - First year uses the official SLR of the selected year (editable), later years the user's average (default 2,50 %)
+- Savings goal (`state.goal`, as in Ränta på ränta): empty = the field follows the highest value after tax; typed =
+  goal mode — `requiredSaving(kind, years, goal)` bisects each form's regular saving (per month or per year, as chosen)
+  so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
+  saving field is disabled and shows the lowest, and "best" = lowest saving (`pickBest(…, true)`). The horizon table
+  shows the saving needed per horizon; the year table drops "Insatt totalt" / "Bäst"; the chart's dashed line is the goal
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
   (300 000 kr in 2026 and 2027); add the next year to `RULES` and the year buttons
 
