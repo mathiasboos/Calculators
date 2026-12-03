@@ -610,8 +610,10 @@ yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES
 - Both: schablonränta = max(SLR + 1 pp, 1,25 %), × 30 %. Skattefri grundnivå (`fri`) applies to the combined
   ISK + KF base; "Annat sparande på ISK/KF" (`other`) uses it first, otherwise each form gets the whole level
 - Fondkonto: 0,4 % schablonintäkt on the value on 1 Jan × 30 %, plus 30 % on the gain at sale
-- Notariatdepå: direct shares; dividend yield `div` paid at year end, taxed 30 %, net reinvested (added to
-  the cost basis); 30 % on the gain at sale. Losses are not offset
+- Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
+  reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
+  the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
+  the combined gain at sale. 100 % funds + any `div` = the fondkonto exactly (checked). Losses are not offset
 - First year uses the official SLR of the selected year (editable), later years the user's average (default 2,50 %)
 - Savings goal (`state.goal`, as in Ränta på ränta): empty = the field follows the highest value after tax; typed =
   goal mode — `requiredSaving(kind, years, goal)` bisects each form's regular saving (per month or per year, as chosen)
