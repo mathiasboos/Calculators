@@ -618,7 +618,7 @@ yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES
 - Savings goal (`state.goal`, as in Ränta på ränta): empty = the field follows the highest value after tax; typed =
   goal mode — `requiredSaving(kind, years, goal)` bisects each form's regular saving (per month or per year, as chosen)
   so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
-  saving field is disabled and shows the lowest, and "best" = lowest saving (`pickBest(…, true)`). The horizon table
+  saving field shows the lowest but stays editable: typing in it or pressing ± leaves goal mode (the last field changed decides; a goal of 0 = no goal), and "best" = lowest saving (`pickBest(…, true)`). The horizon table
   shows the saving needed per horizon; the year table drops "Insatt totalt" / "Bäst"; the chart's dashed line is the goal
 - The "Så räknas skatten" note (`renderNote`) explains why ISK and KF differ (growth during the year favours KF,
   deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
