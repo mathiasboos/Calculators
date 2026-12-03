@@ -625,6 +625,16 @@ yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
   (300 000 kr in 2026 and 2027); add the next year to `RULES` and the year buttons
 
+### Savings Account Comparison SEB.html — generated, never edited by hand
+
+The same calculator in SEB's colours (palette "SEB 2025" from SEB_colors_2026.pptx: dark green #005D35 primary, series
+ISK #005D35 / KF #48B866 / fondkonto #4885C5 / depå #FF5B30, gold #FBC111 highlight, beige #D3C5A6, SEB greys; muted text
+#616161 instead of #7F7F7F for 4.5:1 contrast; font "SEB SansSerif" first, falls back to Inter/system) and with no
+Pensionslyft name or link (header shows "SEB" as plain text, eyebrow "Kalkylatorer"). Built by
+`python3 tools/make_seb_savings.py` from the master. After ANY change to "Savings Account Comparison.html", run it and
+commit both files; it stops if a replacement no longer matches or if "Pensionslyft" or an old colour is left. Not synced
+to pensionslyft.se.
+
 ## Source of truth for formulas
 
 **Typfallsmodellen (`reference/Typfallsmodellen_v4.8.xlsb` + its VBA) is the first source to consult and to implement in Retirement_Planner.html** — pension rules, contributions, tax and rounding follow the workbook exactly; a planner-specific approximation is only acceptable where the workbook has no equivalent, and must be documented as such. Explanatory UI text may round or simplify (e.g. "up to 8,07 IBB"), the calculation must not.
