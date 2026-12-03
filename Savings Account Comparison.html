@@ -434,9 +434,9 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     var best = goalMode ? pickBest(function (k) { return req[k]; }, true) : bestKeys(i);
     var maxNet = Math.max.apply(null, o.map(function (x) { return sims[x.key][i].net; }));
 
-    // savings goal (as in Ränta på ränta: empty = follows the result, typed = the saving is calculated)
+    // savings goal: empty or 0 = follows the result, typed = the saving is calculated. The regular saving stays
+    // editable; changing it leaves goal mode (the last field you changed decides).
     var regIn = $("regular");
-    regIn.disabled = goalMode;
     if (goalMode && document.activeElement !== regIn) regIn.value = groupDigits(String(Math.round(req[best[0]])));
     var goalIn = $("goal");
     if (document.activeElement !== goalIn) goalIn.value = groupDigits(String(Math.round(goalMode ? s.goal : maxNet)));
@@ -459,8 +459,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "The first year uses the " + s.taxYear + " rules, later years the same rules with the average SLR below. Tax-free basic level " + formatSek(rule.fri) + ".");
     $("start-hint").textContent = tr("Sätts in i januari " + s.taxYear + ".", "Invested in January " + s.taxYear + ".");
     $("regular-hint").textContent = goalMode
-      ? tr("Beräknat från sparmålet: det lägsta sparandet som krävs (" + namesOf(best) + "). Varje sparform visas nedan.",
-           "Calculated from the savings goal: the lowest saving needed (" + namesOf(best) + "). Each saving form is shown below.")
+      ? tr("Beräknat från sparmålet: det lägsta sparandet som krävs (" + namesOf(best) + "). Varje sparform visas nedan. Ändra beloppet för att jämföra med ditt eget sparande i stället.",
+           "Calculated from the savings goal: the lowest saving needed (" + namesOf(best) + "). Each saving form is shown below. Change the amount to compare your own saving instead.")
       : s.freq === "month"
       ? tr("Sätts in i början av varje månad: " + formatSek(s.regular * 12) + " per år.", "Invested at the start of each month: " + formatSek(s.regular * 12) + " per year.")
       : tr("Sätts in i januari varje år.", "Invested in January every year.");
@@ -820,8 +820,11 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
           input.value = groupDigits(input.value);
           var v = parseAmount(input.value);
           var value = Number.isFinite(v) ? Math.max(0, v) : 0;
-          if (key === "goal") state.goal = input.value.trim() === "" ? null : value;
-          else state[key] = value;
+          if (key === "goal") state.goal = input.value.trim() === "" || value <= 0 ? null : value;
+          else {
+            state[key] = value;
+            if (key === "regular") state.goal = null;   // typing your own saving leaves goal mode
+          }
           render();
         });
         input.addEventListener("blur", function () { syncInputs(); render(); });
@@ -860,7 +863,11 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         if (input.disabled) return;
         var cur = parseAmount(input.value);
         var next = stepValue(Number.isFinite(cur) ? cur : 0, Number(input.dataset.stepby), dir, 0);
-        state[key] = next;
+        if (key === "goal") state.goal = next > 0 ? next : null;
+        else {
+          state[key] = next;
+          if (key === "regular") state.goal = null;   // stepping from the shown (calculated) amount leaves goal mode
+        }
         input.value = groupDigits(String(next));
         render();
       };
