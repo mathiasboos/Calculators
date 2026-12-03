@@ -649,8 +649,8 @@ dispatch `pensionsplaneraren.yml` in Pensionslyft by hand and watch it finish.
 
 `.github/workflows/notify-pensionslyft-apps.yml` does the same for `Pensionskompassen_offline.html`: a push to `main` that
 changes it dispatches `apps.yml` ("Kalkylatorer", the hourly sync of the calculators the site shows straight from this
-repo) in Pensionslyft, with the same secret. Only Pensionskompassen is wired; add another calculator's file to its `paths`
-to trigger the sync for that one too. Without the secret, dispatch `apps.yml` by hand after a merge.
+repo) in Pensionslyft, with the same secret. Its `paths` mirror `scripts/lib/apps.mjs` in Pensionslyft (Pensionskompassen,
+Savings Account Comparison and the other calculators the site shows); a calculator added there must be added to `paths` too. Without the secret, dispatch `apps.yml` by hand after a merge.
 
 ## Git workflow
 
