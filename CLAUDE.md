@@ -626,14 +626,20 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
   saving field shows the lowest but stays editable: typing in it or pressing ± leaves goal mode (the last field changed decides; a goal of 0 = no goal), and "best" = lowest saving (`pickBest(…, true)`). The horizon table
   shows the saving needed per horizon; the year table drops "Insatt totalt" / "Bäst"; the chart's dashed line is the goal
-- "Skatt på ISK och kapitalförsäkring: <years>" (`renderYears`, `state.ycYears`, year chips `data-ycyear` from `RULES`,
-  `YC_COLORS` 2025 c4 / 2026 c2 / 2027 c1, `YC_LEVELS`, `staticTax`; default 2026 + 2027, change = last − first chosen year): grouped bar
-  chart + table of the yearly ISK/KF tax for a capital that stays the same all year with no deposits (the banks' table:
-  (capital + other − fri) × schablonränta × 30 %, each year's official `RULES[y].slr`, `useFri`/`other` respected), levels
-  50 000 … 4 000 000 plus the lump sum (highlighted). Matches Avanza's published 2026/2027 table to the krona (2 MSEK: 18 105 /
-  19 788). Below it, the first-year tax with the calculator's own inputs under each year's rules (`simulate`, 1 year), which is
-  higher for ISK because the quarterly base includes growth and deposits; the sentence says so only when it differs. When a
-  new year is added to `RULES`, add its colour to `YC_COLORS` and consider moving the default `ycYears`
+- Page tabs (`#pagetabs`, `buildPageTabs`, `state.page` "calc" / "tax", hash `#skatt` opens the second, `showPage`):
+  "Sparkalkyl" = the calculator (`#app` + `#formtabs`), "Skattejämförelse" = `#taxpage` (`buildTaxPage`). `[hidden]` is forced
+  to `display:none`; `renderYears` returns while the tax page is hidden and runs from `showPage` / the resize observer.
+  The tax page shares `start`, `div`, `fundShare` with the calculator (same state keys, own ids `t-*`; step buttons find their
+  input via `button.parentNode`, so ids per key may be duplicated)
+- Tax comparison (`renderYears`): saving-form chips `data-tform` → `state.taxForms` (default ISK only, at least one) and
+  year chips `data-ycyear` from `RULES` (`state.ycYears`, default 2026 + 2027). `staticTaxFor(kind, capital, year)`: ISK/KF =
+  `staticTax` (the banks' table: (capital + other − fri) × schablonränta × 30 %, each year's `RULES[y].slr`, `useFri`/`other`
+  respected), fondkonto = 0,4 % × 30 %, depå = dividend × 30 % on the share part + fund part as fondkonto (sale tax excluded,
+  said in the sub-text). Series = form × year: the form's colour, opacity rising with the year; table columns per form per
+  year plus a change column (last − first year); change labels on the bars only with one form. Levels 50 000 … 4 000 000 plus
+  the capital (highlighted). Matches Avanza's published ISK 2026/2027 table to the krona (2 MSEK: 18 105 / 19 788). Below it,
+  the first-year tax with the calculator's inputs under each year's rules (`simulate`, 1 year), higher for ISK because the
+  quarterly base includes growth and deposits; the sentence says so only when it differs
 - The "Så räknas skatten" note (`renderNote`) explains why ISK and KF differ (growth during the year favours KF,
   deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2024 = 1,96 %, 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
