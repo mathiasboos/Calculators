@@ -94,9 +94,14 @@ th:first-child, td:first-child { text-align: left; }
 td.best { font-weight: 700; background: rgba(240, 199, 94, 0.28); }
 tr.cur td { background: rgba(236, 224, 202, 0.45); }
 tr.cur td.best { background: rgba(240, 199, 94, 0.5); }
-.horizon .scroll { max-height: none; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.yc .scroll, .horizon .scroll { max-height: none; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
 .horizon tbody tr { cursor: pointer; }
 .horizon tbody tr:hover td { background: var(--muted); }
+.yc h2 { font-size: 1.25rem; margin: 0; letter-spacing: -0.022em; font-weight: 600; }
+.yc .plot svg text { font-size: 11px; }
+.yc .mine { font-size: 0.8125rem; margin: 12px 0 0; }
+@media (max-width: 519px) { .yc td, .yc thead th { padding: 6px 8px; } }
+td.up { color: var(--fg); font-weight: 600; }
 .hint { font-size: 0.75rem; color: var(--muted-fg); margin: 6px 0 0; }
 select { width: 100%; height: 40px; border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; font: inherit; background: #fff; color: inherit; }
 .linkbtn { background: none; border: 0; color: var(--primary); font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer; padding: 0; }
@@ -375,6 +380,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         '<section class="card horizon"><h2>' + tr("Bäst vid olika sparhorisonter", "Best choice for different horizons") + "</h2>" +
           '<p class="sub" id="h-sub"></p>' +
           '<div class="scroll"><table><thead><tr id="h-thead"></tr></thead><tbody id="h-tbody"></tbody></table></div></section>' +
+        '<section class="card yc"><h2>' + tr("Skatt på ISK och kapitalförsäkring: 2026 jämfört med 2027", "Tax on ISK and endowment insurance: 2026 compared with 2027") + "</h2>" +
+          '<p class="sub" id="yc-sub"></p>' +
+          '<ul class="legend" id="yc-legend"></ul>' +
+          '<div class="plot" id="yc-plot"><svg id="yc-svg" viewBox="0 0 800 300" role="img" aria-label="' + tr("Stapeldiagram, se tabellen nedan", "Bar chart, see the table below") + '"></svg></div>' +
+          '<div class="scroll"><table><thead><tr id="yc-thead"></tr></thead><tbody id="yc-tbody"></tbody></table></div>' +
+          '<p class="mine" id="yc-mine"></p></section>' +
         '<details class="card table" id="table-card"' + (tableOpen ? " open" : "") + '><summary><h2 id="table-title"></h2></summary>' +
           '<div class="toolbar"><div class="sel"><label for="view" class="lab" style="display:block;font-size:.875rem;font-weight:500;margin-bottom:6px">' + tr("Visa", "Show") + '</label><select id="view">' +
             '<option value="all">' + tr("Alla sparformer, värde efter skatt", "All saving forms, value after tax") + "</option>" +
@@ -556,6 +567,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     renderTable();
     renderChart();
     renderNote();
+    renderYears();
   }
 
   function renderGoalVerdict(best, period) {
@@ -728,6 +740,72 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     svg.onpointermove = function (e) { show(e.clientX); };
     svg.onpointerdown = function (e) { show(e.clientX); };
     svg.onpointerleave = hide;
+  }
+
+  // ─── 2026 vs 2027 ──────────────────────────────────────────────────────────
+  // The yearly schablonskatt on ISK + KF for a capital that stays the same all year and gets no deposits (the way
+  // banks publish it): (capital − skattefri grundnivå) × schablonränta × 30 %, with each year's official SLR.
+  var YC_LEVELS = [50000, 100000, 200000, 300000, 400000, 500000, 1000000, 2000000, 4000000];
+  var YC_YEARS = [2026, 2027];
+  function staticTax(capital, year) {
+    var r = RULES[year], fri = state.useFri ? r.fri : 0;
+    return Math.max(0, capital + state.other - fri) - Math.max(0, state.other - fri) > 0
+      ? (Math.max(0, capital + state.other - fri) - Math.max(0, state.other - fri)) * schablonRate(r.slr) / 100 * TAX_RATE : 0;
+  }
+  function renderYears() {
+    var s = state, a = YC_YEARS[0], b = YC_YEARS[1];
+    var levels = YC_LEVELS.slice(), own = Math.round(s.start);
+    if (own > 0 && levels.indexOf(own) < 0) { levels.push(own); levels.sort(function (x, y) { return x - y; }); }
+    var rows = levels.map(function (c) { var t1 = staticTax(c, a), t2 = staticTax(c, b); return { c: c, t1: t1, t2: t2, d: t2 - t1 }; });
+    var pct = function (y) { return formatPercent(schablonRate(RULES[y].slr) * TAX_RATE, 3); };
+    var friTxt = s.useFri ? formatSek(RULES[b].fri) : tr("ingen", "none");
+    $("yc-sub").textContent = tr(
+      "Årets skatt om kapitalet är detsamma hela året och du inte sätter in något: " + pct(a) + " " + a + " och " + pct(b) + " " + b +
+        " av kapitalet över den skattefria grundnivån (" + friTxt + (s.other > 0 ? ", efter ditt andra sparande på " + formatSek(s.other) : "") + "). Så räknar bankerna i sina tabeller. Markerat = ditt engångsbelopp.",
+      "The year's tax if the capital stays the same all year and you deposit nothing: " + pct(a) + " in " + a + " and " + pct(b) + " in " + b +
+        " of the capital above the tax-free basic level (" + friTxt + (s.other > 0 ? ", after your other savings of " + formatSek(s.other) : "") + "). This is how banks calculate their tables. Highlighted = your lump sum.");
+    $("yc-thead").innerHTML = "<th scope=\"col\">" + tr("Kapital", "Capital") + "</th><th scope=\"col\">" + tr("Skatt ", "Tax ") + a + "</th><th scope=\"col\">" + tr("Skatt ", "Tax ") + b + "</th><th scope=\"col\">" + tr("Förändring", "Change") + "</th>";
+    $("yc-tbody").innerHTML = rows.map(function (r) {
+      return '<tr' + (r.c === own ? ' class="cur"' : "") + "><td>" + esc(formatSek(r.c)) + "</td><td>" + esc(formatSek(Math.round(r.t1))) + "</td><td>" + esc(formatSek(Math.round(r.t2))) +
+        '</td><td class="' + (r.d > 0.5 ? "up" : "") + '">' + esc(r.d > 0.5 ? formatSignedSek(Math.round(r.d)) : formatSek(0)) + "</td></tr>";
+    }).join("");
+    var cols = ["var(--c2)", "var(--c1)"];
+    $("yc-legend").innerHTML = YC_YEARS.map(function (y, k) { return '<li><i style="background:' + cols[k] + ';height:10px;width:10px"></i>' + tr("Skatt ", "Tax ") + y + "</li>"; }).join("");
+    // grouped bars
+    var W = Math.max(300, Math.min(800, $("yc-plot").clientWidth || 800)), narrow = W < 520, H = narrow ? 260 : 280, L = 56, R = 8, T = 18, B = narrow ? 46 : 30;
+    $("yc-svg").setAttribute("viewBox", "0 0 " + W + " " + H);
+    var hi = 0; rows.forEach(function (r) { hi = Math.max(hi, r.t1, r.t2); });
+    var step = niceStep(hi / 5 || 1), yMax = Math.max(step, Math.ceil(hi / step) * step);
+    var y = function (v) { return T + (1 - v / yMax) * (H - T - B); };
+    var slot = (W - L - R) / rows.length, bw = Math.max(4, Math.min(22, slot * 0.34));
+    var short = function (c) { return c >= 1e6 ? (c / 1e6).toLocaleString(loc(), { maximumFractionDigits: 2 }) + tr(" mn", " m") : Math.round(c / 1000) + tr(" tkr", "k"); };
+    var out = "";
+    for (var v = 0; v <= yMax + 1e-6; v += step) out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--border)"' + (v ? ' stroke-dasharray="3 3"' : "") + '/><text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(num.format(v)) + "</text>";
+    rows.forEach(function (r, k) {
+      var cx = L + slot * (k + 0.5);
+      [r.t1, r.t2].forEach(function (t, j) {
+        var x0 = cx + (j ? 1 : -bw - 1);
+        out += '<rect x="' + x0.toFixed(1) + '" y="' + y(t).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(0, y(0) - y(t)).toFixed(1) + '" rx="2" fill="' + cols[j] + '"><title>' +
+          esc(formatSek(r.c) + ": " + tr("skatt ", "tax ") + YC_YEARS[j] + " " + formatSek(Math.round(t))) + "</title></rect>";
+      });
+      if (r.d > 0.5 && W >= 520) out += '<text x="' + cx + '" y="' + (y(r.t2) - 5) + '" text-anchor="middle" style="font-weight:600;fill:var(--fg)">+' + esc(num.format(Math.round(r.d))) + "</text>";
+      var ly = narrow ? H - B + 12 : H - 10;
+      out += '<text x="' + cx + '" y="' + ly + '" text-anchor="' + (narrow ? "end" : "middle") + '"' + (narrow ? ' transform="rotate(-45 ' + cx + " " + ly + ')"' : "") +
+        (r.c === own ? ' style="font-weight:700;fill:var(--fg)"' : "") + ">" + esc(short(r.c)) + "</text>";
+    });
+    $("yc-svg").innerHTML = out;
+    // the same with the calculator's own inputs: first-year tax with each year's rules
+    var first = function (kind, year) {
+      var p = withRegular(req[kind]); p.taxYear = year; p.slrFirst = RULES[year].slr; p.fri = RULES[year].fri;
+      return simulate(p, kind, 1)[0].tax;
+    };
+    var i1 = first("isk", a), i2 = first("isk", b), k1 = first("kf", a), k2 = first("kf", b);
+    var st = staticTax(s.start, b);
+    $("yc-mine").textContent = tr(
+      "Med dina val (engångsbelopp, sparande och avkastning under året) blir första årets skatt på ISK " + formatSek(Math.round(i1)) + " med " + a + " års regler och " + formatSek(Math.round(i2)) + " med " + b + " års (" + formatSignedSek(Math.round(i2 - i1)) + "), på kapitalförsäkring " + formatSek(Math.round(k1)) + " och " + formatSek(Math.round(k2)) + " (" + formatSignedSek(Math.round(k2 - k1)) + "). " +
+        (Math.abs(i2 - st) >= 1 ? "Det skiljer sig från tabellen ovan (" + formatSek(Math.round(st)) + " " + b + " för " + formatSek(s.start) + ") eftersom ISK-underlaget är ett snitt av kvartalsvärdena plus årets insättningar, så avkastning och sparande under året räknas med, och kapitalförsäkringen räknar premierna under året. " : "") + "Fondkonto och depå påverkas inte av statslåneräntan.",
+      "With your inputs (lump sum, saving and return during the year) the first year's tax on ISK is " + formatSek(Math.round(i1)) + " with the " + a + " rules and " + formatSek(Math.round(i2)) + " with the " + b + " rules (" + formatSignedSek(Math.round(i2 - i1)) + "), on endowment insurance " + formatSek(Math.round(k1)) + " and " + formatSek(Math.round(k2)) + " (" + formatSignedSek(Math.round(k2 - k1)) + "). " +
+        (Math.abs(i2 - st) >= 1 ? "It differs from the table above (" + formatSek(Math.round(st)) + " in " + b + " for " + formatSek(s.start) + ") because the ISK base is the average of the quarterly values plus the year's deposits, so the return and saving during the year count, and endowment insurance counts the premiums during the year. " : "") + "The fund account and custody account do not depend on the government borrowing rate.");
   }
 
   function renderNote() {
@@ -922,7 +1000,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   shown = $("plot").clientWidth;
   resizeObs = new ResizeObserver(function () {
     var w = $("plot").clientWidth;
-    if (w !== shown && last) { shown = w; draw(last); }
+    if (w !== shown && last) { shown = w; draw(last); renderYears(); }
   });
   resizeObs.observe($("plot"));
 })();

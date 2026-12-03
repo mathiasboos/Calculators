@@ -620,6 +620,13 @@ yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES
   so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
   saving field shows the lowest but stays editable: typing in it or pressing ± leaves goal mode (the last field changed decides; a goal of 0 = no goal), and "best" = lowest saving (`pickBest(…, true)`). The horizon table
   shows the saving needed per horizon; the year table drops "Insatt totalt" / "Bäst"; the chart's dashed line is the goal
+- "Skatt på ISK och kapitalförsäkring: 2026 jämfört med 2027" (`renderYears`, `YC_YEARS`, `YC_LEVELS`, `staticTax`): grouped bar
+  chart + table of the yearly ISK/KF tax for a capital that stays the same all year with no deposits (the banks' table:
+  (capital + other − fri) × schablonränta × 30 %, each year's official `RULES[y].slr`, `useFri`/`other` respected), levels
+  50 000 … 4 000 000 plus the lump sum (highlighted). Matches Avanza's published 2026/2027 table to the krona (2 MSEK: 18 105 /
+  19 788). Below it, the first-year tax with the calculator's own inputs under each year's rules (`simulate`, 1 year), which is
+  higher for ISK because the quarterly base includes growth and deposits; the sentence says so only when it differs. When a
+  new year is added to `RULES`, move `YC_YEARS` to the latest two
 - The "Så räknas skatten" note (`renderNote`) explains why ISK and KF differ (growth during the year favours KF,
   deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
