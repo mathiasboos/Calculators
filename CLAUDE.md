@@ -600,6 +600,31 @@ church/burial options match Typfallsmodellen. After tax, entered and shown amoun
 `pkNetMonthly`, passed to `runSimulation`; the payout tab converts at the payout start age). Verify PBB/IBB/SKIKT and the
 municipality list every December.
 
+### Savings Account Comparison.html — ISK vs kapitalförsäkring vs fondkonto vs notariatdepå
+
+Standalone, same UI and SV/EN toggle as "Compound Interest Calculator.html". Month-by-month simulation
+(`simulate(p, kind)`), deposits at the start of each month (yearly saving and lump sum in January), fees monthly,
+yearly taxes taken from the account at year end. Start year 2026 or 2027 (`RULES`).
+- ISK: kapitalunderlag = (value 1 Jan + 1 Apr + 1 Jul + 1 Oct + deposits during the year) / 4
+- KF: value 1 Jan + premiums in the first half-year + 50 % of premiums in the second half
+- Both: schablonränta = max(SLR + 1 pp, 1,25 %), × 30 %. Skattefri grundnivå (`fri`) applies to the combined
+  ISK + KF base; "Annat sparande på ISK/KF" (`other`) uses it first, otherwise each form gets the whole level
+- Fondkonto: 0,4 % schablonintäkt on the value on 1 Jan × 30 %, plus 30 % on the gain at sale
+- Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
+  reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
+  the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
+  the combined gain at sale. 100 % funds + any `div` = the fondkonto exactly (checked). Losses are not offset
+- First year uses the official SLR of the selected year (editable), later years the user's average (default 2,50 %)
+- Savings goal (`state.goal`, as in Ränta på ränta): empty = the field follows the highest value after tax; typed =
+  goal mode — `requiredSaving(kind, years, goal)` bisects each form's regular saving (per month or per year, as chosen)
+  so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
+  saving field is disabled and shows the lowest, and "best" = lowest saving (`pickBest(…, true)`). The horizon table
+  shows the saving needed per horizon; the year table drops "Insatt totalt" / "Bäst"; the chart's dashed line is the goal
+- The "Så räknas skatten" note (`renderNote`) explains why ISK and KF differ (growth during the year favours KF,
+  deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
+- Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
+  (300 000 kr in 2026 and 2027); add the next year to `RULES` and the year buttons
+
 ## Source of truth for formulas
 
 **Typfallsmodellen (`reference/Typfallsmodellen_v4.8.xlsb` + its VBA) is the first source to consult and to implement in Retirement_Planner.html** — pension rules, contributions, tax and rounding follow the workbook exactly; a planner-specific approximation is only acceptable where the workbook has no equivalent, and must be documented as such. Explanatory UI text may round or simplify (e.g. "up to 8,07 IBB"), the calculation must not.
