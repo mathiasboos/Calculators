@@ -650,7 +650,9 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 The same calculator in SEB's colours (palette "SEB 2025" from SEB_colors_2026.pptx: dark green #005D35 primary, series
 ISK #005D35 / KF #48B866 / fondkonto #4885C5 / depå #FF5B30, gold #FBC111 highlight, beige #D3C5A6, SEB greys; muted text
 #616161 instead of #7F7F7F for 4.5:1 contrast; font "SEB SansSerif" first, falls back to Inter/system) and with no
-Pensionslyft name or link (header shows "SEB" as plain text, eyebrow "Kalkylatorer"). Built by
+Pensionslyft name or link (eyebrow "Kalkylatorer"). The header is SEB's own top bar, swapped in by the script: white, "Internetbanken
+privat" left, the S|E|B wordmark (text with thin bars, `.seb-logo`) centred, and the OTHER language as a text link right
+("In English" / "På svenska": both `.lang-btn`s are kept and the active one is hidden, so the language JS is unchanged). Built by
 `python3 tools/make_seb_savings.py` from the master. After ANY change to "Savings Account Comparison.html", run it and
 commit both files; it stops if a replacement no longer matches or if "Pensionslyft" or an old colour is left. Not synced
 to pensionslyft.se.
