@@ -53,7 +53,30 @@ COLOURS = [
 ]
 
 BRAND = [
-    ('<a class="brand" href="https://pensionslyft.se">Pensionslyft</a>', '<span class="brand">SEB</span>'),
+    # SEB's own top bar: "Internetbanken privat" left, the S|E|B wordmark centred, the other language as a text link right
+    ("""<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://pensionslyft.se">Pensionslyft</a>
+    <span class="lang-toggle" role="group" aria-label="Language / Språk"><button type="button" class="lang-btn" data-lang="sv">SV</button><button type="button" class="lang-btn" data-lang="en">EN</button></span>
+  </div>
+</header>""", """<header class="top seb-top">
+  <div class="wrap seb-bar">
+    <span class="seb-side">Internetbanken privat</span>
+    <span class="seb-logo" role="img" aria-label="SEB">S<i></i>E<i></i>B</span>
+    <span class="seb-lang" role="group" aria-label="Language / Språk"><button type="button" class="lang-btn" data-lang="en" lang="en">In English</button><button type="button" class="lang-btn" data-lang="sv" lang="sv">På svenska</button></span>
+  </div>
+</header>"""),
+    ("</style>", """header.seb-top { background: #fff; border-bottom: 1px solid #dfdfdf; }
+header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-top: 0; padding-bottom: 0; height: 88px; }
+.seb-side { font-size: 0.9375rem; color: #333; white-space: nowrap; }
+.seb-logo { display: inline-flex; align-items: center; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: 0; color: #333; }
+.seb-logo i { display: inline-block; width: 1.5px; height: 32px; margin: 0 3px; background: currentColor; }
+.seb-lang { justify-self: end; }
+.seb-lang .lang-btn { padding: 4px 0; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: #000; background: none; border-radius: 0; }
+.seb-lang .lang-btn:hover { color: #000; text-decoration: underline; }
+.seb-lang .lang-btn.active { display: none; }
+@media (max-width: 519px) { header.seb-top .seb-bar { height: 64px; } .seb-side { font-size: 0.8125rem; white-space: normal; } .seb-logo { font-size: 24px; } .seb-logo i { height: 27px; margin: 0 3px; } }
+</style>"""),
     (">Pensionslyft · Kalkylatorer<", ">Kalkylatorer<"),
     ('tr("Pensionslyft · Kalkylatorer", "Pensionslyft · Calculators")', 'tr("Kalkylatorer", "Calculators")'),
 ]
