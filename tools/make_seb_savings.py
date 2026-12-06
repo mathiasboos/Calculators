@@ -9,6 +9,7 @@ Pensionslyft branding. Never edit the SEB file by hand: change the master and ru
 Every replacement must hit (it stops otherwise), so a change in the master that this script no longer matches is
 caught instead of silently leaving an old colour or the Pensionslyft name behind.
 """
+import base64
 import pathlib
 import re
 import sys
@@ -53,7 +54,8 @@ COLOURS = [
 ]
 
 BRAND = [
-    # SEB's own top bar: "Internetbanken privat" left, the S|E|B wordmark centred, the other language as a text link right
+    # SEB's own top bar: the SEB logotype centred (tools/assets/seb-logo-mask.png, the logo's shape used as a CSS mask so its
+# colour is set in CSS), the other language as a text link right; the empty left cell keeps the logo centred
     ("""<header class="top">
   <div class="wrap">
     <a class="brand" href="https://pensionslyft.se">Pensionslyft</a>
@@ -61,21 +63,20 @@ BRAND = [
   </div>
 </header>""", """<header class="top seb-top">
   <div class="wrap seb-bar">
-    <span class="seb-side">Internetbanken privat</span>
-    <span class="seb-logo" role="img" aria-label="SEB">S<i></i>E<i></i>B</span>
+    <span class="seb-side"></span>
+    <span class="seb-logo" role="img" aria-label="SEB"></span>
     <span class="seb-lang" role="group" aria-label="Language / Språk"><button type="button" class="lang-btn" data-lang="en" lang="en">In English</button><button type="button" class="lang-btn" data-lang="sv" lang="sv">På svenska</button></span>
   </div>
 </header>"""),
     ("</style>", """header.seb-top { background: #fff; border-bottom: 1px solid #dfdfdf; }
 header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding-top: 0; padding-bottom: 0; height: 88px; }
-.seb-side { font-size: 0.9375rem; color: #333; white-space: nowrap; }
-.seb-logo { display: inline-flex; align-items: center; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; font-weight: 900; font-size: 28px; line-height: 1; letter-spacing: 0; color: #333; }
-.seb-logo i { display: inline-block; width: 1.5px; height: 32px; margin: 0 3px; background: currentColor; }
+.seb-logo { display: block; width: 82px; height: 36px; background: #000;
+  -webkit-mask: url("data:image/png;base64,LOGO_MASK") center / contain no-repeat; mask: url("data:image/png;base64,LOGO_MASK") center / contain no-repeat; }
 .seb-lang { justify-self: end; }
 .seb-lang .lang-btn { padding: 4px 0; font-size: 0.9375rem; font-weight: 400; letter-spacing: 0; color: #000; background: none; border-radius: 0; }
 .seb-lang .lang-btn:hover { color: #000; text-decoration: underline; }
 .seb-lang .lang-btn.active { display: none; }
-@media (max-width: 519px) { header.seb-top .seb-bar { height: 64px; } .seb-side { font-size: 0.8125rem; white-space: normal; } .seb-logo { font-size: 24px; } .seb-logo i { height: 27px; margin: 0 3px; } }
+@media (max-width: 519px) { header.seb-top .seb-bar { height: 64px; } .seb-logo { width: 64px; height: 28px; } }
 </style>"""),
     (">Pensionslyft · Kalkylatorer<", ">Kalkylatorer<"),
     ('tr("Pensionslyft · Kalkylatorer", "Pensionslyft · Calculators")', 'tr("Kalkylatorer", "Calculators")'),
@@ -84,7 +85,9 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
 
 def main() -> int:
     text = SRC.read_text(encoding="utf-8")
+    logo = base64.b64encode((ROOT / "tools" / "assets" / "seb-logo-mask.png").read_bytes()).decode("ascii")
     for old, new in COLOURS + BRAND:
+        new = new.replace("LOGO_MASK", logo)
         n = text.count(old)
         if n == 0:
             print(f"not found in the master: {old!r}", file=sys.stderr)
