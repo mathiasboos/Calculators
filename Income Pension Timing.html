@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Inkomstpension tidigt eller sent?</title>
+<meta id="meta-desc" name="description" content="Jämför att ta ut inkomstpensionen tidigt med ett lägre belopp mot att vänta och få ett högre, efter skatt och för olika livslängder." />
+<style>
+:root {
+  --bg: #fff; --fg: #0f2034; --primary: #0c2a49; --primary-fg: #fbf9f4; --muted: #f5f4f1; --muted-fg: #545f6c;
+  --border: #e7e5e0; --input: #d9d6cf; --highlight: #f0c75e; --secondary: #ece0ca;
+  --ca: #0c2a49; --cb: #a18142; --c4: #5fb7ae; --bad: #b4513e; --good: #2f7d5b; --ring: #22507b;
+  --font: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "IBM Plex Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { font-family: var(--font); -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5; }
+a { color: var(--primary); }
+[hidden] { display: none !important; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--border); }
+header.top .wrap { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-top: 14px; padding-bottom: 14px; }
+.brand { font-weight: 700; font-size: 1.125rem; letter-spacing: -0.02em; color: var(--primary); text-decoration: none; }
+.lang-toggle, .seg { display: inline-flex; gap: 4px; background: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 3px; align-self: center; }
+.lang-btn, .seg button { padding: 4px 12px; font: inherit; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em; color: var(--muted-fg); background: none; border: none; border-radius: 5px; cursor: pointer; }
+.lang-btn.active, .seg button.active { background: var(--primary); color: var(--primary-fg); }
+.lang-btn:not(.active):hover, .seg button:not(.active):hover { color: var(--fg); }
+.seg button { letter-spacing: 0; font-size: 0.8125rem; }
+.eyebrow { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-fg); }
+h1 { font-size: clamp(1.25rem, 6vw, 2.5rem); line-height: 1.1; letter-spacing: -0.022em; margin: 8px 0 8px; font-weight: 600; overflow-wrap: anywhere; hyphens: auto; }
+.intro { max-width: 50rem; color: var(--muted-fg); margin: 0 0 24px; }
+.layout { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
+@media (min-width: 1024px) { .layout { grid-template-columns: 380px minmax(0, 1fr); gap: 32px; } }
+.card { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 24px; }
+.inputs { align-self: start; display: grid; gap: 22px; }
+.field label, .field .lab { display: block; font-size: 0.875rem; font-weight: 500; margin-bottom: 6px; }
+.row { display: flex; align-items: center; gap: 8px; }
+.num { position: relative; flex: 1; min-width: 0; }
+.num input { width: 100%; height: 40px; border: 1px solid var(--input); border-radius: 8px; padding: 0 44px 0 12px; font: inherit; font-variant-numeric: tabular-nums; background: #fff; color: inherit; }
+.num span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-fg); font-size: 0.875rem; pointer-events: none; }
+.num input:disabled { background: var(--muted); color: var(--muted-fg); }
+button.step { flex: none; width: 36px; height: 36px; border: 1px solid var(--input); border-radius: 6px; background: #fff; color: var(--primary); font-size: 1.125rem; line-height: 1; cursor: pointer; touch-action: manipulation; }
+button.step:hover { background: var(--primary); color: #fff; }
+input:focus-visible, button:focus-visible, summary:focus-visible, select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sliderhead { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.sliderhead .lab { margin: 0; font-size: 0.875rem; font-weight: 500; }
+.sliderhead output { font-variant-numeric: tabular-nums; font-size: 0.875rem; font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--primary); height: 28px; margin: 0; }
+.hint { font-size: 0.75rem; color: var(--muted-fg); margin: 6px 0 0; }
+.hint.warn { color: var(--bad); }
+.groupttl { font-size: 0.6875rem; font-family: var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-fg); margin: 0 0 -8px; }
+.opt { border: 1px solid var(--border); border-left: 4px solid var(--ca); border-radius: 10px; padding: 14px 14px 16px; display: grid; gap: 14px; }
+.opt.b { border-left-color: var(--cb); }
+.opt h3 { margin: 0; font-size: 0.9375rem; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+.opt h3 small { font-weight: 500; color: var(--muted-fg); font-size: 0.8125rem; }
+.subbox { border-left: 2px solid var(--border); padding-left: 12px; display: grid; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { height: 34px; min-width: 44px; border: 1px solid var(--input); border-radius: 6px; background: #fff; color: var(--primary); font: inherit; font-size: 0.8125rem; font-weight: 600; cursor: pointer; padding: 0 10px; }
+.chip:hover { background: var(--muted); }
+.chip.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.chips .num { flex: 1 1 5rem; min-width: 5rem; }
+.chips .num input { height: 34px; padding-right: 36px; }
+.check { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+select { width: 100%; height: 40px; border: 1px solid var(--input); border-radius: 8px; padding: 0 10px; font: inherit; background: #fff; color: inherit; }
+details.more { border-top: 1px solid var(--border); padding-top: 16px; }
+details.more > summary { cursor: pointer; font-size: 0.875rem; font-weight: 600; color: var(--primary); }
+details.more .inner { display: grid; gap: 20px; margin-top: 16px; }
+.col { display: grid; gap: 24px; min-width: 0; align-content: start; grid-template-columns: minmax(0, 1fr); }
+.verdict { font-size: 1rem; margin: 0; }
+.verdict b { font-weight: 600; }
+.verdict-sub { font-size: 0.875rem; color: var(--muted-fg); margin: 8px 0 0; }
+.verdict-sub.warn { color: var(--bad); }
+.stats { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 479px) { .stats { grid-template-columns: minmax(0, 1fr); } }
+.stat { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: #fff; border-top-width: 4px; min-width: 0; }
+.stat.hl { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+.stat .eyebrow { color: inherit; opacity: 0.8; }
+.stat .v { font-size: 1.25rem; white-space: nowrap; font-weight: 600; letter-spacing: -0.022em; font-variant-numeric: tabular-nums; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; }
+.stat .n { font-size: 0.75rem; opacity: 0.85; font-variant-numeric: tabular-nums; }
+.stat .badge { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 4px; background: var(--highlight); color: var(--fg); font-size: 0.625rem; font-weight: 700; letter-spacing: 0.04em; vertical-align: 2px; }
+@media (min-width: 640px) { .stat .v { font-size: 1.5rem; } .stats { gap: 16px; } }
+h2 { font-size: 1.25rem; margin: 0; letter-spacing: -0.022em; font-weight: 600; }
+.chart .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+.chart .head .sel { width: 100%; max-width: 20rem; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--muted-fg); }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.legend i.box { width: 10px; height: 10px; border-radius: 2px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, #8a94a0 0 4px, transparent 4px 7px) !important; }
+.sub { font-size: 0.8125rem; color: var(--muted-fg); margin: 6px 0 0; }
+.plot { position: relative; margin-top: 12px; }
+.plot svg { width: 100%; height: auto; display: block; touch-action: pan-y; }
+.plot text { font-size: 11px; fill: var(--muted-fg); font-family: var(--font); }
+.plot text.mk { font-weight: 600; }
+.tooltip { position: absolute; z-index: 3; pointer-events: none; background: #fff; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 0.75rem; box-shadow: 0 12px 28px -12px rgba(15, 32, 52, 0.35); white-space: nowrap; display: none; }
+.tooltip b { display: block; margin-bottom: 2px; }
+.tooltip .t { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+.tooltip .t.sum { border-top: 1px solid var(--border); margin-top: 3px; padding-top: 3px; font-weight: 600; }
+.tbl .scroll { max-height: 28rem; overflow: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; text-align: right; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+thead th { position: sticky; top: 0; z-index: 1; background: var(--muted); font-weight: 500; padding: 8px 10px; white-space: nowrap; vertical-align: bottom; }
+thead th.wrap { white-space: normal; min-width: 5.5rem; }
+td { padding: 6px 10px; border-top: 1px solid var(--border); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+.life tbody tr { cursor: pointer; }
+.life tbody tr:hover td { background: var(--muted); }
+tr.cur td { background: rgba(240, 199, 94, 0.3) !important; font-weight: 600; }
+tr.be td:first-child::after { content: " ◆"; color: var(--cb); }
+td.pos { color: var(--good); }
+td.neg { color: var(--bad); }
+td.dim { color: var(--muted-fg); }
+.quick .qwrap { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; overflow-x: auto; }
+.quick th, .quick td:first-child { white-space: normal; }
+.quick td:first-child { min-width: 9rem; }
+.quick td, .quick th { padding: 7px 12px; }
+.quick thead th:nth-child(2) { border-top: 3px solid var(--ca); }
+.quick thead th:nth-child(3) { border-top: 3px solid var(--cb); }
+.quick tr.tot td { font-weight: 600; background: rgba(236, 224, 202, 0.35); }
+details.table { padding: 0; }
+details.table > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 24px; }
+details.table > summary::-webkit-details-marker { display: none; }
+details.table > summary h2::before { content: "▸"; display: inline-block; margin-right: 8px; transition: transform 0.15s; }
+details.table[open] > summary h2::before { transform: rotate(90deg); }
+details.table .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 0 24px 16px; }
+details.table .scroll { max-height: 28rem; overflow: auto; border-top: 1px solid var(--border); }
+.btn { height: 32px; border: 1px solid var(--input); border-radius: 6px; background: #fff; color: var(--fg); font: inherit; font-size: 0.8125rem; padding: 0 12px; cursor: pointer; }
+.btn:hover { background: var(--muted); }
+.note { border: 1px solid var(--border); border-radius: 12px; background: rgba(236, 224, 202, 0.35); padding: 24px; font-size: 0.875rem; }
+.note h2 { font-size: 1.125rem; margin: 0 0 12px; }
+.note h3 { font-size: 0.9375rem; margin: 16px 0 4px; font-weight: 600; }
+.note p, .note ul { margin: 0 0 8px; }
+.note ul { padding-left: 20px; }
+footer { border-top: 1px solid var(--border); background: var(--muted); }
+footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; color: var(--muted-fg); }
+@media (max-width: 519px) { .card { padding: 18px; } td, thead th { padding: 6px 8px; } }
+@media print { button, .tooltip, select, .seg { display: none; } details.table { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="https://pensionslyft.se">Pensionslyft</a>
+    <span class="lang-toggle" role="group" aria-label="Language / Språk"><button type="button" class="lang-btn" data-lang="sv">SV</button><button type="button" class="lang-btn" data-lang="en">EN</button></span>
+  </div>
+</header>
+<main class="wrap">
+  <p class="eyebrow" id="eyebrow-main" style="margin-top: 32px">Pensionslyft · Kalkylatorer</p>
+  <h1 id="h1">Inkomstpension tidigt eller sent?</h1>
+  <p class="intro" id="intro"></p>
+  <div id="app" class="layout"><noscript>Kalkylatorn kräver JavaScript.</noscript></div>
+</main>
+<footer>
+  <div class="wrap" id="foot"></div>
+</footer>
+<script>
+(function () {
+  // ═══ Swedish tax on pension income ═══════════════════════════════════════
+  // Same rules as Retirement_Planner.html (`pensionTax`) and Pensionskompassen_offline.html (`pkTaxYear`), i.e.
+  // Typfallsmodellen: grundavdrag by age (förhöjt from Xage), kommunalskatt + begravnings-/kyrkoavgift on the taxable
+  // income, statlig skatt above the skiktgräns and the 1 % public service fee up to 1,42 IBB. No jobbskatteavdrag.
+  // Held at 2026 levels for every year (constant prices). Verify every December: PBB, IBB, SKIKT, the municipality
+  // list (SCB, mid-December), the xAge schedule and RIKTALDER.
+  var PBB = 59200, IBB = 83400, SKIKT = 643000, STATE_RATE = 0.20;
+  var PUBLIC_AVG_RATE = 0.01, PUBLIC_AVG_CAP = 1.42 * IBB;
+  var MUN_DEFAULT = 32.38;             // Typfallsmodellen's default kommunalskatt
+  var ISK_FRI_DEFAULT = 300000;        // skattefri grundnivå ISK + KF from 2026
+  var SLR_DEFAULT = 2.5;               // long-run statslåneränta (Typfallsmodellen's forward assumption)
+  var CHURCH_OPTIONS = [               // begravningsavgift (incl. any church fee), % of the taxable income
+    { id: "rest", rate: 0.26, sv: "Inte medlem, övriga Sverige", en: "Not a member, rest of Sweden" },
+    { id: "member", rate: 1.32, sv: "Medlem i Svenska kyrkan/annat trossamfund", en: "Member of the Church of Sweden/another faith community" },
+    { id: "stockholm", rate: 0.07, sv: "Inte medlem, Stockholms stad", en: "Not a member, City of Stockholm" },
+    { id: "tranas", rate: 0.285, sv: "Inte medlem, Tranås kommun", en: "Not a member, Tranås municipality" }
+  ];
+  var KOMMUNALSKATT_2026 = {
+    "Ale":32.80,"Alingsås":32.84,"Alvesta":33.42,"Aneby":33.85,"Arboga":33.29,"Arjeplog":34.84,"Arvidsjaur":34.14,"Arvika":34.03,"Askersund":34.15,"Avesta":33.95,"Bengtsfors":34.40,"Berg":34.22,"Bjurholm":35.00,"Bjuv":32.17,"Boden":33.94,"Bollebygd":33.07,"Bollnäs":33.37,"Borgholm":33.44,"Borlänge":34.40,"Borås":32.79,"Botkyrka":32.23,"Boxholm":33.37,"Bromölla":33.74,"Bräcke":35.09,"Burlöv":31.27,"Båstad":31.41,"Dals-Ed":34.69,"Danderyd":30.58,"Degerfors":35.30,"Dorotea":35.65,"Eda":34.55,"Ekerö":31.45,"Eksjö":34.02,"Emmaboda":33.82,"Enköping":33.05,"Eskilstuna":32.85,"Eslöv":31.72,"Essunga":33.05,"Fagersta":32.99,"Falkenberg":32.50,"Falköping":33.43,"Falun":34.05,"Filipstad":34.55,"Finspång":33.70,"Flen":33.10,"Forshaga":34.63,"Färgelanda":34.39,"Gagnef":34.27,"Gislaved":33.75,"Gnesta":32.95,"Gnosjö":34.00,"Gotland":33.60,"Grums":34.78,"Grästorp":33.47,"Gullspång":33.97,"Gällivare":33.89,"Gävle":33.77,"Göteborg":32.60,"Götene":33.60,"Habo":33.93,"Hagfors":34.30,"Hallsberg":33.85,"Hallstahammar":32.69,"Halmstad":32.38,"Hammarö":35.05,"Haninge":31.28,"Haparanda":33.84,"Heby":34.21,"Hedemora":34.15,"Helsingborg":31.39,"Herrljunga":33.62,"Hjo":33.48,"Hofors":34.37,"Huddinge":31.71,"Hudiksvall":33.12,"Hultsfred":33.77,"Hylte":33.85,"Håbo":33.30,"Hällefors":34.35,"Härjedalen":34.17,"Härnösand":34.63,"Härryda":31.98,"Hässleholm":32.38,"Höganäs":30.91,"Högsby":34.07,"Hörby":32.26,"Höör":32.63,"Jokkmokk":34.29,"Järfälla":31.52,"Jönköping":33.40,"Kalix":33.89,"Kalmar":33.67,"Karlsborg":32.80,"Karlshamn":33.80,"Karlskoga":34.30,"Karlskrona":33.69,"Karlstad":33.55,"Katrineholm":32.95,"Kil":34.63,"Kinda":33.00,"Kiruna":34.39,"Klippan":31.93,"Knivsta":32.62,"Kramfors":34.43,"Kristianstad":32.64,"Kristinehamn":34.25,"Krokom":33.87,"Kumla":33.84,"Kungsbacka":32.58,"Kungsör":32.91,"Kungälv":32.92,"Kävlinge":29.59,"Köping":33.04,"Laholm":32.80,"Landskrona":31.42,"Laxå":35.00,"Lekeberg":33.73,"Leksand":33.80,"Lerum":32.03,"Lessebo":33.81,"Lidingö":29.67,"Lidköping":32.74,"Lilla Edet":33.85,"Lindesberg":34.60,"Linköping":31.75,"Ljungby":33.07,"Ljusdal":33.87,"Ljusnarsberg":33.80,"Lomma":30.72,"Ludvika":34.05,"Luleå":33.84,"Lund":32.42,"Lycksele":34.90,"Lysekil":33.94,"Malmö":32.42,"Malung-Sälen":34.45,"Malå":35.20,"Mariestad":32.74,"Mark":32.99,"Markaryd":33.31,"Mellerud":34.08,"Mjölby":33.45,"Mora":34.32,"Motala":33.25,"Mullsjö":34.10,"Munkedal":34.86,"Munkfors":34.30,"Mölndal":31.99,"Mönsterås":34.07,"Mörbylånga":34.07,"Nacka":30.11,"Nora":34.55,"Norberg":33.54,"Nordanstig":34.02,"Nordmaling":35.10,"Norrköping":33.30,"Norrtälje":32.05,"Norsjö":35.20,"Nybro":34.19,"Nykvarn":32.30,"Nyköping":32.25,"Nynäshamn":32.18,"Nässjö":34.30,"Ockelbo":34.27,"Olofström":33.75,"Orsa":34.30,"Orust":33.69,"Osby":33.99,"Oskarshamn":34.21,"Ovanåker":33.37,"Oxelösund":33.05,"Pajala":34.74,"Partille":31.36,"Perstorp":31.99,"Piteå":33.59,"Ragunda":34.92,"Robertsfors":35.00,"Ronneby":33.68,"Rättvik":33.80,"Sala":33.19,"Salem":32.00,"Sandviken":33.12,"Sigtuna":31.83,"Simrishamn":31.69,"Sjöbo":32.10,"Skara":33.38,"Skellefteå":34.45,"Skinnskatteberg":33.34,"Skurup":31.60,"Skövde":33.09,"Smedjebacken":34.44,"Sollefteå":34.68,"Sollentuna":30.45,"Solna":29.70,"Sorsele":35.45,"Sotenäs":33.47,"Staffanstorp":30.12,"Stenungsund":33.12,"Stockholm":30.55,"Storfors":34.98,"Storuman":34.95,"Strängnäs":32.50,"Strömstad":33.39,"Strömsund":34.92,"Sundbyberg":31.58,"Sundsvall":33.88,"Sunne":33.75,"Surahammar":33.19,"Svalöv":31.92,"Svedala":31.42,"Svenljunga":33.53,"Säffle":33.80,"Säter":34.30,"Sävsjö":33.68,"Söderhamn":33.17,"Söderköping":33.53,"Södertälje":32.38,"Sölvesborg":33.86,"Tanum":33.04,"Tibro":33.19,"Tidaholm":33.55,"Tierp":33.00,"Timrå":34.38,"Tingsryd":34.00,"Tjörn":33.19,"Tomelilla":31.79,"Torsby":34.30,"Torsås":33.79,"Tranemo":32.98,"Tranås":33.77,"Trelleborg":31.58,"Trollhättan":33.84,"Trosa":32.03,"Tyresö":31.83,"Täby":29.88,"Töreboda":33.20,"Uddevalla":33.64,"Ulricehamn":32.53,"Umeå":34.65,"Upplands Väsby":31.75,"Upplands-Bro":31.73,"Uppsala":32.85,"Uppvidinge":33.80,"Vadstena":34.35,"Vaggeryd":33.25,"Valdemarsvik":34.03,"Vallentuna":31.23,"Vansbro":34.28,"Vara":33.25,"Varberg":31.73,"Vaxholm":31.63,"Vellinge":29.68,"Vetlanda":33.77,"Vilhelmina":35.50,"Vimmerby":34.22,"Vindeln":35.20,"Vingåker":33.50,"Vårgårda":33.09,"Vänersborg":33.69,"Vännäs":35.20,"Värmdö":31.31,"Värnamo":33.28,"Västervik":33.02,"Västerås":31.24,"Växjö":32.19,"Ydre":34.10,"Ystad":31.29,"Åmål":33.94,"Ånge":34.62,"Åre":33.92,"Årjäng":34.25,"Åsele":35.45,"Åstorp":31.47,"Åtvidaberg":33.94,"Älmhult":33.86,"Älvdalen":34.77,"Älvkarleby":34.40,"Älvsbyn":33.79,"Ängelholm":31.35,"Öckerö":33.04,"Ödeshög":33.95,"Örebro":33.65,"Örkelljunga":30.24,"Örnsköldsvik":33.85,"Östersund":33.72,"Österåker":28.93,"Östhammar":33.30,"Östra Göinge":32.17,"Överkalix":34.14,"Övertorneå":33.84
+  };
+  var RIKTALDER = { first: 1930, v: [65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,65,66,66,67,67,67,67,67,67,67,68,68,68,68,68,68,68,68,68,68,68,68,68,68,68,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,69,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70] };
+  function riktalderOf(born) { return RIKTALDER.v[Math.min(Math.max(Math.floor(born) - RIKTALDER.first, 0), RIKTALDER.v.length - 1)]; }
+  function ceil100(n) { return Math.ceil(n / 100) * 100; }
+  function floor100(n) { return Math.floor(n / 100) * 100; }
+  function grundavdragUnder(ffi) {
+    var ga;
+    if (ffi <= 0.99 * PBB) ga = 0.423 * PBB;
+    else if (ffi <= 2.72 * PBB) ga = 0.423 * PBB + 0.20 * (ffi - 0.99 * PBB);
+    else if (ffi <= 3.11 * PBB) ga = 0.77 * PBB;
+    else if (ffi <= 7.88 * PBB) ga = 0.77 * PBB - 0.10 * (ffi - 3.11 * PBB);
+    else ga = 0.293 * PBB;
+    return ceil100(Math.min(ga, ffi));
+  }
+  function grundavdragOver(ffi) {
+    // förhöjt grundavdrag = ordinary grundavdrag + the förhöjd part (the sum is rounded up to 100)
+    var ord;
+    if (ffi <= 0.99 * PBB) ord = 0.423 * PBB;
+    else if (ffi <= 2.72 * PBB) ord = 0.423 * PBB + 0.20 * (ffi - 0.99 * PBB);
+    else if (ffi <= 3.11 * PBB) ord = 0.77 * PBB;
+    else if (ffi <= 7.88 * PBB) ord = 0.77 * PBB - 0.10 * (ffi - 3.11 * PBB);
+    else ord = 0.293 * PBB;
+    var f;
+    if (ffi <= 0.91 * PBB) f = 0.687 * PBB;
+    else if (ffi <= 1.11 * PBB) f = 0.885 * PBB - ffi * 0.20;
+    else if (ffi <= 1.965 * PBB) f = 0.600 * PBB + ffi * 0.057;
+    else if (ffi <= 2.72 * PBB) f = 0.333 * PBB + ffi * 0.1949;
+    else if (ffi <= 3.11 * PBB) f = ffi * 0.3949 - 0.212 * PBB;
+    else if (ffi <= 3.24 * PBB) f = ffi * 0.4949 - 0.523 * PBB;
+    else if (ffi <= 5.00 * PBB) f = ffi * 0.356 - 0.073 * PBB;
+    else if (ffi <= 7.88 * PBB) f = 0.017 * PBB + ffi * 0.338;
+    else if (ffi <= 8.08 * PBB) f = 0.703 * PBB + ffi * 0.251;
+    else if (ffi <= 11.16 * PBB) f = 2.732 * PBB;
+    else if (ffi <= 12.84 * PBB) f = 9.651 * PBB - ffi * 0.62;
+    else f = 1.691 * PBB;
+    return ceil100(Math.min(ord + f, ffi));
+  }
+  // First age with the förhöjt grundavdrag (Xage): 66 to 2023, 67 to 2026, 68 to 2028, then riktålder + 1
+  function xAge(yr, by) {
+    if (yr <= 2023) return 66;
+    if (yr <= 2026) return 67;
+    if (yr <= 2028) return 68;
+    return riktalderOf(by) + 1;
+  }
+  // Tax on one year's pension income (kr/year before tax) at age `age`
+  function taxYear(p, income, age) {
+    if (!p.tax) return 0;
+    var ffi = floor100(Math.max(0, income));
+    if (ffi <= 0) return 0;
+    var ga = age >= xAge(p.by + age, p.by) ? grundavdragOver(ffi) : grundavdragUnder(ffi);
+    var besk = Math.max(0, ffi - ga);
+    return Math.floor(besk * p.mun / 100) + Math.floor(besk * p.church / 100) +
+      Math.floor(Math.max(0, besk - SKIKT) * STATE_RATE) + Math.floor(Math.min(besk, PUBLIC_AVG_CAP) * PUBLIC_AVG_RATE + 0.5);
+  }
+
+  // ═══ Life expectancy ══════════════════════════════════════════════════════
+  // Gompertz mortality μ(x) = e^((x − m)/b) / b with the slope of Typfallsmodellen's Makeham curve (0,1071 → b = 9,34
+  // years). The modal age m is set so the remaining life expectancy at 65 equals the input. Used for the chance of
+  // reaching an age and for the lifelong occupational payout. A planner-specific approximation.
+  var GB = 1 / 0.1071;
+  function survFrom(x0, m) {
+    var k = Math.exp((x0 - m) / GB);
+    return function (x) { return x <= x0 ? 1 : Math.exp(k * (1 - Math.exp((x - x0) / GB))); };
+  }
+  function e65Of(m) {
+    var s = survFrom(65, m), e = 0, d = 0.05;
+    for (var t = 0; t < 70; t += d) e += d * (s(65 + t) + s(65 + t + d)) / 2;
+    return e;
+  }
+  var _modal = {};
+  function modalFor(e) {
+    if (_modal[e]) return _modal[e];
+    var lo = 60, hi = 125;
+    for (var k = 0; k < 50; k++) { var m = (lo + hi) / 2; if (e65Of(m) < e) lo = m; else hi = m; }
+    return (_modal[e] = (lo + hi) / 2);
+  }
+
+  // ═══ Engine ═══════════════════════════════════════════════════════════════
+  // One choice, year by year from the age you stop working. The income pension, the occupational payout and the
+  // other pensions are taxed together; savings (ISK) cover what is missing up to the spending goal (tax-free), and a
+  // surplus is saved there. Savings are drawn mid-year: balance × √(1+r) is available, the rest grows another
+  // half-year. ISK tax = (SLR + 1 pp) × 30 % on the year's average balance above the tax-free level; the occupational
+  // capital pays avkastningsskatt SLR × 15 % (in its rate).
+  function occRate(p) { return (p.ret - p.fee) / 100 - p.slr * 0.15 / 100; }
+  function annuityFactor(p, age, years, r) {      // payment at the start of each year
+    var v = 1 / (1 + r), f = 0, t;
+    if (years > 0) { for (t = 0; t < years; t++) f += Math.pow(v, t); return f; }
+    var s = survFrom(age, p.modal);                // lifelong: weighted with the chance to be alive
+    for (t = 0; t < 70; t++) f += s(age + t) * Math.pow(v, t);
+    return f;
+  }
+  function occPlan(p, o) {
+    var r = occRate(p);
+    var cap = p.occ * Math.pow(1 + r, Math.max(0, o.occStart - p.R));
+    return { r: r, capStart: cap, pay: cap > 0 ? cap / annuityFactor(p, o.occStart, o.occYears, r) : 0 };
+  }
+  function simulate(p, o, toAge) {
+    var rows = [], isk = p.isk, cumUnc = 0, cumTax = 0, cumIp = 0, cumNetIp = 0, cumNet = 0;
+    var r = (p.ret - p.fee) / 100, h = Math.sqrt(1 + r);
+    var ytK = (p.slr + 1) * 0.30 / 100;
+    var tcap = p.tax ? (p.mun + p.church) / 100 : 0;
+    var g = p.ipReal / 100;
+    var plan = occPlan(p, o), occBal = p.occ;
+    var end = toAge || p.maxAge;
+    for (var age = p.R; age <= end; age++) {
+      var ip = age >= o.start ? o.monthly * 12 * Math.pow(1 + g, age - o.start) : 0;
+      var occ = age >= o.occStart && (o.occYears === 0 || age < o.occStart + o.occYears) ? plan.pay : 0;
+      if (o.occYears === 0 && age >= o.occStart) occBal = 0;         // lifelong: pooled, nothing left to inherit
+      else { occBal = Math.max(0, (occBal - occ) * (1 + plan.r)); if (occBal < 1) occBal = 0; }
+      var other = p.pp > 0 && age >= p.ppFrom ? p.pp * 12 : 0;
+      var S = p.spend * (p.laterOn && age >= p.laterAge ? p.laterPct / 100 : 1);
+      var T = ip + occ + other, tax = taxYear(p, T, age), netInc = T - tax;
+      var iskOpen = isk, iskAv = isk * h, D = 0, unc = 0, surplus = 0;
+      if (netInc < S) { D = Math.min(S - netInc, iskAv); unc = S - netInc - D; if (unc < 0.5) unc = 0; }
+      else surplus = netInc - S;
+      var iskPre = (iskAv - D + surplus) * h;
+      var iskTax = Math.max(0, (iskOpen + iskPre) / 2 - p.fri) * ytK;
+      isk = Math.max(0, iskPre - iskTax); if (isk < 0.5) isk = 0;
+      var ipNet = ip - (tax - taxYear(p, T - ip, age));               // what the income pension adds after tax
+      cumUnc += unc; cumTax += tax; cumIp += ip; cumNetIp += ipNet; cumNet += netInc;
+      rows.push({
+        age: age, yr: p.by + age, ip: ip, occ: occ, other: other, T: T, tax: tax, netInc: netInc, D: D, S: S, unc: unc,
+        surplus: surplus, isk: isk, iskTax: iskTax, occBal: occBal, np: isk + occBal * (1 - tcap) - cumUnc,
+        cumUnc: cumUnc, cumTax: cumTax, cumIp: cumIp, ipNet: ipNet, cumNetIp: cumNetIp, cumNet: cumNet
+      });
+    }
+    rows.plan = plan;
+    return rows;
+  }
+  // Internal rate of return of a series of yearly flows (flows[0] now). One sign change → one root.
+  function irr(flows) {
+    var npv = function (r) { var s = 0; for (var t = 0; t < flows.length; t++) s += flows[t] / Math.pow(1 + r, t); return s; };
+    var lo = -0.99, hi = 1;
+    if (npv(lo) < 0) return -Infinity;
+    if (npv(hi) > 0) return Infinity;
+    for (var k = 0; k < 80; k++) { var m = (lo + hi) / 2; if (npv(m) > 0) lo = m; else hi = m; }
+    return (lo + hi) / 2;
+  }
+  // The highest spending (the whole profile scaled) that is covered every year up to `age`
+  function maxSpend(p, o, age) {
+    var q = {}; for (var k in p) q[k] = p[k];
+    var ok = function (s) { q.spend = s; var rs = simulate(q, o, age); return rs[rs.length - 1].cumUnc < 1; };
+    var lo = 0, hi = Math.max(100000, p.spend * 2);
+    while (ok(hi) && hi < 1e8) hi *= 2;
+    for (var it = 0; it < 40 && hi - lo > 50; it++) { var mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+    return lo;
+  }
+  function compare(p) {
+    var A = simulate(p, p.A), B = simulate(p, p.B);
+    var surv = survFrom(p.R, p.modal), n = A.length;
+    var be = null, beSimple = null, i, j;
+    for (i = 0; i < n; i++) {
+      if (A[i].age < p.B.start) continue;
+      if (be === null && B[i].np >= A[i].np - 0.5) be = A[i].age;
+      if (beSimple === null && B[i].cumIp >= A[i].cumIp - 0.5) beSimple = A[i].age;
+    }
+    var irrG = [], irrN = [], flowsG = [], flowsN = [];
+    for (i = 0; i < n; i++) {
+      flowsG.push(B[i].ip - A[i].ip); flowsN.push(B[i].ipNet - A[i].ipNet);
+      irrG.push(A[i].age >= p.B.start ? irr(flowsG) : null);
+      irrN.push(A[i].age >= p.B.start ? irr(flowsN) : null);
+    }
+    var exp = 0;                                  // the difference weighted with the chance of dying in each year
+    for (i = 0; i < n; i++) {
+      var pd = i === n - 1 ? surv(A[i].age) : surv(A[i].age) - surv(A[i].age + 1);
+      exp += pd * (B[i].np - A[i].np);
+    }
+    var runOut = function (rs) { for (j = 0; j < rs.length; j++) if (rs[j].unc > 0) return rs[j].age; return null; };
+    return {
+      A: A, B: B, surv: surv, be: be, beSimple: beSimple, irrG: irrG, irrN: irrN, exp: exp,
+      runA: runOut(A), runB: runOut(B), maxA: maxSpend(p, p.A, p.L), maxB: maxSpend(p, p.B, p.L),
+      at: function (rs, age) { return rs[Math.max(0, Math.min(rs.length - 1, age - p.R))]; }
+    };
+  }
+
+  // ═══ Formatting ═══════════════════════════════════════════════════════════
+  var lang = "sv";
+  try { if (localStorage.getItem("pension-lang") === "en") lang = "en"; } catch (e) {}
+  var tr = function (sv, en) { return lang === "en" ? en : sv; };
+  var loc = function () { return lang === "en" ? "en-GB" : "sv-SE"; };
+  var num = { format: function (v) { return new Intl.NumberFormat(loc(), { maximumFractionDigits: 0 }).format(v); } };
+  function dec(v, d) { return new Intl.NumberFormat(loc(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(v); }
+  function formatSek(v) {
+    var r = Math.round(v), n = num.format(Math.abs(r));
+    return (r < 0 ? "−" : "") + (lang === "en" ? "SEK\xA0" + n : n + "\xA0kr");
+  }
+  function formatSignedSek(v) { var r = Math.round(v); return (r > 0 ? "+" : r < 0 ? "−" : "") + formatSek(Math.abs(r)); }
+  function formatPercent(v, d) { var n = dec(v, d); return lang === "en" ? n + "%" : n + "\xA0%"; }
+  function perMonth(v) { return formatSek(v) + tr("/mån", "/month"); }
+  function perYear(v) { return formatSek(v) + tr("/år", "/year"); }
+  function ageTxt(a) { return a + tr(" år", ""); }
+  function shortKr(v) {
+    var a = Math.abs(v), s = v < 0 ? "−" : "";
+    if (a >= 1e6) return s + dec(a / 1e6, a % 1e6 === 0 ? 0 : 1).replace(/[.,]0$/, "") + tr(" mn", "m");
+    if (a >= 1000) return s + num.format(Math.round(a / 1000)) + tr(" tkr", "k");
+    return s + num.format(a);
+  }
+  function groupDigits(text) {
+    var cleaned = text.replace(/[^\d,.]/g, "");
+    var point = lang === "en" ? cleaned.indexOf(".") : cleaned.search(/[.,]/);
+    var whole = (point === -1 ? cleaned : cleaned.slice(0, point)).replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+    var grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, lang === "en" ? "," : "\xA0");
+    return point === -1 ? grouped : grouped + (lang === "en" ? "." : ",") + cleaned.slice(point + 1).replace(/\D/g, "");
+  }
+  function parseAmount(text) {
+    if (lang === "en") return parseFloat(text.replace(/[\s,]/g, ""));
+    return parseFloat(text.replace(/\s/g, "").replace(",", "."));
+  }
+  function stepValue(value, step, direction, min, max) {
+    var position = Math.round(value / step * 1e9) / 1e9;
+    var next = direction > 0 ? Math.floor(position) + 1 : Math.ceil(position) - 1;
+    return Math.min(max, Math.max(min, Math.round(next * step * 1e6) / 1e6));
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var each = function (sel, f) { Array.prototype.forEach.call(document.querySelectorAll(sel), f); };
+
+  // ═══ State ════════════════════════════════════════════════════════════════
+  var state = {
+    by: 1962, R: 64, L: 90,
+    aStart: 64, aMonthly: 15000, bStart: 70, bMonthly: 19000,
+    spend: 400000, isk: 4500000, occ: 2000000, occStart: 64, occYears: 0, occDiff: false, bOccStart: 64, bOccYears: 0,
+    pp: 0, ppFrom: 64,
+    ret: 1.9, fee: 0.2, ipReal: 0, tax: true, mun: MUN_DEFAULT, kommun: "", church: "rest",
+    slr: SLR_DEFAULT, fri: ISK_FRI_DEFAULT, laterOn: false, laterAge: 80, laterPct: 80, e65: 21,
+    chart: "np", srcOpt: "a", tblOpt: "a"
+  };
+  var LIMITS = {   // [min, max, step] for the numeric fields
+    by: [1930, 2010, 1], R: [50, 75, 1], L: [51, 110, 1], aStart: [50, 85, 1], bStart: [51, 90, 1],
+    aMonthly: [0, 200000, 500], bMonthly: [0, 200000, 500], spend: [0, 5000000, 10000], isk: [0, 1e9, 100000],
+    occ: [0, 1e9, 100000], occStart: [50, 90, 1], bOccStart: [50, 90, 1], occYears: [0, 50, 1], bOccYears: [0, 50, 1],
+    pp: [0, 200000, 500], ppFrom: [50, 90, 1], fri: [0, 5000000, 50000], laterAge: [51, 110, 1], e65: [10, 35, 0.5], mun: [0, 45, 0.1]
+  };
+  var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  // A consistent copy of the inputs: ages in order. Typing keeps the raw value; blur and the steppers write this back.
+  function eff() {
+    var s = {}, k;
+    for (k in state) s[k] = state[k];
+    ["by", "R", "L", "aStart", "bStart", "occStart", "bOccStart", "occYears", "bOccYears", "ppFrom", "laterAge"].forEach(function (key) { s[key] = Math.round(s[key]); });
+    for (k in LIMITS) if (typeof s[k] === "number") s[k] = clamp(Number.isFinite(s[k]) ? s[k] : LIMITS[k][0], LIMITS[k][0], LIMITS[k][1]);
+    s.aStart = Math.max(s.aStart, s.R);
+    s.bStart = Math.max(s.bStart, s.aStart + 1);
+    s.L = Math.max(s.L, s.R + 1);
+    s.occStart = Math.max(s.occStart, s.R);
+    s.bOccStart = Math.max(s.bOccStart, s.R);
+    s.laterAge = Math.max(s.laterAge, s.R + 1);
+    return s;
+  }
+  function normalizeState() { var s = eff(); for (var k in s) state[k] = s[k]; }
+  function params() {
+    var s = eff(), ch = CHURCH_OPTIONS.filter(function (o) { return o.id === s.church; })[0] || CHURCH_OPTIONS[0];
+    return {
+      by: s.by, R: s.R, L: s.L, maxAge: 110,
+      A: { start: s.aStart, monthly: s.aMonthly, occStart: s.occStart, occYears: s.occYears },
+      B: { start: s.bStart, monthly: s.bMonthly, occStart: s.occDiff ? s.bOccStart : s.occStart, occYears: s.occDiff ? s.bOccYears : s.occYears },
+      ipReal: s.ipReal, pp: s.pp, ppFrom: s.ppFrom, spend: s.spend, laterOn: s.laterOn, laterAge: s.laterAge, laterPct: s.laterPct,
+      isk: s.isk, occ: s.occ, ret: s.ret, fee: s.fee, slr: s.slr, fri: s.fri, tax: s.tax, mun: s.mun, church: ch.rate,
+      modal: modalFor(s.e65), e65: s.e65
+    };
+  }
+  var COLORS = { good: "#2f7d5b", a: "#0c2a49", b: "#a18142", ip: "#0c2a49", occ: "#5fb7ae", other: "#8a7bb8", isk: "#a18142", unc: "#b4513e", tax: "#d9d6cf", spend: "#8a94a0" };
+  var optLong = function (k, s) {
+    s = s || eff();
+    return k === "a" ? tr("A: från ", "A: from ") + s.aStart + tr(" år, ", ", ") + formatSek(s.aMonthly) + tr("/mån", "/month")
+      : tr("B: från ", "B: from ") + s.bStart + tr(" år, ", ", ") + formatSek(s.bMonthly) + tr("/mån", "/month");
+  };
+
+  // ═══ UI builders ══════════════════════════════════════════════════════════
+  function numField(id, label, key, unit, opts) {
+    opts = opts || {};
+    var lim = LIMITS[key];
+    return '<div class="field"' + (opts.wrapId ? ' id="' + opts.wrapId + '"' : "") + '><label for="' + id + '">' + label + '</label><div class="row">' +
+      '<button type="button" class="step" data-step="' + key + '" data-dir="-1" aria-label="' + tr("Minska", "Decrease") + '">−</button>' +
+      '<div class="num"><input id="' + id + '" data-key="' + key + '" data-stepby="' + lim[2] + '" data-min="' + lim[0] + '" data-max="' + lim[1] + '"' +
+      (opts.plain ? ' data-plain="1"' : "") + (opts.decimals ? ' data-dec="' + opts.decimals + '"' : "") +
+      ' type="text" inputmode="' + (opts.decimals ? "decimal" : "numeric") + '" autocomplete="off" /><span>' + unit + "</span></div>" +
+      '<button type="button" class="step" data-step="' + key + '" data-dir="1" aria-label="' + tr("Öka", "Increase") + '">+</button></div>' +
+      (opts.hintId ? '<p class="hint" id="' + opts.hintId + '">' + (opts.hint || "") + "</p>" : opts.hint ? '<p class="hint">' + opts.hint + "</p>" : "") + "</div>";
+  }
+  function slider(id, label, key, min, max, step, hint, hintId) {
+    return '<div class="field"><div class="sliderhead"><label class="lab" for="' + id + '">' + label + '</label><output id="' + id + '-out" for="' + id + '"></output></div>' +
+      '<input id="' + id + '" data-key="' + key + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" />' +
+      (hint || hintId ? '<p class="hint"' + (hintId ? ' id="' + hintId + '"' : "") + ">" + (hint || "") + "</p>" : "") + "</div>";
+  }
+  function chips(key, items) {
+    return items.map(function (it) { return '<button type="button" class="chip" data-chip="' + key + '" data-val="' + it[0] + '">' + it[1] + "</button>"; }).join("");
+  }
+  function seg(name, items) {
+    return '<div class="seg" role="group">' + items.map(function (it) { return '<button type="button" data-seg="' + name + '" data-val="' + it[0] + '">' + it[1] + "</button>"; }).join("") + "</div>";
+  }
+  function yearsChips(key, customId) {
+    return '<div class="field"><div class="lab">' + tr("Utbetalningstid", "Payout period") + '</div><div class="chips">' +
+      chips(key, [[0, tr("Livsvarigt", "Lifelong")], [5, "5"], [10, "10"], [15, "15"], [20, "20"]]) +
+      '<div class="num"><input id="' + customId + '" data-years="' + key + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + tr("Annat", "Other") + '" aria-label="' + tr("Annat antal år", "Other number of years") + '" /><span>' + tr("år", "yrs") + "</span></div></div></div>";
+  }
+  function chartList() {
+    return [
+      ["np", tr("Kapital kvar, efter skatt", "Capital left, after tax")],
+      ["diff", tr("Fördel av att vänta (B − A)", "Gain from waiting (B − A)")],
+      ["cum", tr("Inkomstpension hittills, före skatt", "Income pension so far, before tax")],
+      ["net", tr("Pensioner efter skatt per år", "Pensions after tax per year")],
+      ["irr", tr("Avkastning på att vänta", "Return on waiting")],
+      ["surv", tr("Chans att vara i livet", "Chance of being alive")]
+    ];
+  }
+
+  function buildUI() {
+    var yrs = tr("år", "yrs"), kr = tr("kr", "SEK");
+    $("app").innerHTML =
+      '<form class="card inputs" onsubmit="return false" aria-label="' + tr("Indata", "Inputs") + '">' +
+        '<p class="groupttl">' + tr("Inkomstpensionen – två val", "Income pension – two choices") + "</p>" +
+        '<div class="opt"><h3>' + tr("Val A", "Choice A") + " <small>" + tr("börja tidigt", "start early") + "</small></h3>" +
+          numField("aStart", tr("Börja vid ålder", "Start at age"), "aStart", yrs, { plain: true, hintId: "aStart-hint" }) +
+          numField("aMonthly", tr("Belopp per månad före skatt", "Amount per month before tax"), "aMonthly", kr) + "</div>" +
+        '<div class="opt b"><h3>' + tr("Val B", "Choice B") + " <small>" + tr("vänta", "wait") + "</small></h3>" +
+          numField("bStart", tr("Börja vid ålder", "Start at age"), "bStart", yrs, { plain: true }) +
+          numField("bMonthly", tr("Belopp per månad före skatt", "Amount per month before tax"), "bMonthly", kr, { hintId: "b-hint" }) + "</div>" +
+        '<p class="hint" style="margin-top:-10px">' + tr("Beloppen hittar du på minpension.se eller pensionsmyndigheten.se. Ange dem i dagens penningvärde.", "You find the amounts at minpension.se or pensionsmyndigheten.se. Enter them in today's money.") + "</p>" +
+
+        '<p class="groupttl">' + tr("Du", "You") + "</p>" +
+        numField("by", tr("Födelseår", "Year of birth"), "by", "", { plain: true, hintId: "by-hint" }) +
+        numField("R", tr("Slutar arbeta vid ålder", "Stop working at age"), "R", yrs, { plain: true, hint: tr("Från den här åldern lever du på pensioner och sparande.", "From this age you live on pensions and savings.") }) +
+        '<div class="field"><div class="lab">' + tr("Planera till ålder (livslängd)", "Plan to age (life expectancy)") + '</div><div class="chips">' +
+          chips("L", [[85, "85"], [90, "90"], [95, "95"], [100, "100"]]) +
+          '<div class="num"><input id="L" data-key="L" data-plain="1" data-stepby="1" data-min="51" data-max="110" type="text" inputmode="numeric" autocomplete="off" aria-label="' + tr("Ålder", "Age") + '" /><span>' + yrs + "</span></div></div>" +
+          '<p class="hint" id="L-hint"></p></div>' +
+
+        '<p class="groupttl">' + tr("Utgifter", "Spending") + "</p>" +
+        numField("spend", tr("Utgifter per år, efter skatt", "Spending per year, after tax"), "spend", kr, { hintId: "spend-hint" }) +
+
+        '<p class="groupttl">' + tr("Kapital när du slutar arbeta", "Capital when you stop working") + "</p>" +
+        numField("isk", tr("Sparande (ISK)", "Savings (ISK)"), "isk", kr, { hint: tr("Uttagen är skattefria. Sparandet täcker det pensionerna inte räcker till, och ett överskott sparas här.", "Withdrawals are tax-free. The savings cover what the pensions do not, and a surplus is saved here.") }) +
+        numField("occ", tr("Tjänstepension, kapital", "Occupational pension, capital"), "occ", kr) +
+        '<div class="subbox">' +
+          numField("occStart", tr("Utbetalning från ålder", "Paid from age"), "occStart", yrs, { plain: true }) +
+          yearsChips("occYears", "occYearsCustom") +
+          '<p class="hint" id="occ-hint" style="margin-top:-8px"></p>' +
+          '<label class="check"><input type="checkbox" id="occDiff" data-key="occDiff" /> ' + tr("Annan utbetalning i val B", "Different payout in choice B") + "</label>" +
+          '<div id="bOcc" class="subbox">' +
+            numField("bOccStart", tr("Val B: utbetalning från ålder", "Choice B: paid from age"), "bOccStart", yrs, { plain: true }) +
+            yearsChips("bOccYears", "bOccYearsCustom") +
+            '<p class="hint" id="bocc-hint" style="margin-top:-8px"></p></div>' +
+        "</div>" +
+        numField("pp", tr("Premiepension och andra pensioner, per månad", "Premium pension and other pensions, per month"), "pp", kr, { hint: tr("Före skatt, livsvarigt och lika i båda valen.", "Before tax, lifelong and the same in both choices.") }) +
+        numField("ppFrom", tr("… från ålder", "… from age"), "ppFrom", yrs, { plain: true }) +
+
+        '<details class="more" id="more"><summary>' + tr("Fler inställningar", "More settings") + '</summary><div class="inner">' +
+          '<p class="groupttl">' + tr("Avkastning", "Returns") + "</p>" +
+          slider("ret", tr("Avkastning före avgift, real", "Return before fees, real"), "ret", 0, 7, 0.1, tr("Över inflationen. Typfallsmodellens antagande är 1,9 %.", "Above inflation. Typfallsmodellen assumes 1.9%.")) +
+          slider("fee", tr("Avgift", "Fee"), "fee", 0, 1.5, 0.05) +
+          slider("ipReal", tr("Inkomstpensionens förändring per år efter start, real", "Change of the income pension per year after it starts, real"), "ipReal", -2, 2, 0.1,
+            tr("Inkomstpensionen följer lönerna minus 1,6 %. 0 % betyder att reallönerna växer 1,6 % per år. Med oförändrade reallöner (Typfallsmodellens standard) blir det −1,6 %.", "The income pension follows wages minus 1.6%. 0% means real wages grow 1.6% a year. With flat real wages (Typfallsmodellen's standard) it is −1.6%.")) +
+          '<p class="groupttl">' + tr("Skatt", "Tax") + "</p>" +
+          '<label class="check"><input type="checkbox" id="tax" data-key="tax" /> ' + tr("Räkna med inkomstskatt på pensionerna", "Include income tax on the pensions") + "</label>" +
+          '<div class="field"><label for="kommun">' + tr("Kommun", "Municipality") + '</label><select id="kommun" data-sel="kommun"></select></div>' +
+          numField("mun", tr("Kommunalskatt", "Municipal tax"), "mun", "%", { decimals: 2 }) +
+          '<div class="field"><label for="church">' + tr("Begravnings- och kyrkoavgift", "Burial and church fee") + '</label><select id="church" data-sel="church">' +
+            CHURCH_OPTIONS.map(function (o) { return '<option value="' + o.id + '">' + esc(tr(o.sv, o.en)) + " (" + dec(o.rate, o.rate * 100 % 10 ? 3 : 2).replace(/0$/, "") + tr(" %", "%") + ")</option>"; }).join("") + "</select></div>" +
+          slider("slr", tr("Statslåneränta (skatten på sparande)", "Government borrowing rate (tax on savings)"), "slr", 0, 5, 0.05, "", "slr-hint") +
+          numField("fri", tr("Skattefri nivå på ISK", "Tax-free level on ISK"), "fri", kr) +
+          '<p class="groupttl">' + tr("Utgifter senare i livet", "Spending later in life") + "</p>" +
+          '<label class="check"><input type="checkbox" id="laterOn" data-key="laterOn" /> ' + tr("Lägre (eller högre) utgifter från en viss ålder", "Lower (or higher) spending from a certain age") + "</label>" +
+          '<div id="later" class="subbox">' +
+            numField("laterAge", tr("Från ålder", "From age"), "laterAge", yrs, { plain: true }) +
+            slider("laterPct", tr("Andel av utgifterna", "Share of the spending"), "laterPct", 40, 150, 5, "", "later-hint") + "</div>" +
+          '<p class="groupttl">' + tr("Livslängd", "Life expectancy") + "</p>" +
+          '<div class="field"><div class="lab">' + tr("Återstående livslängd vid 65 år", "Remaining life expectancy at 65") + '</div><div class="chips">' +
+            chips("e65", [[22, tr("Kvinna 22", "Woman 22")], [20, tr("Man 20", "Man 20")], [21, tr("Alla 21", "All 21")]]) +
+            '<div class="num"><input id="e65" data-key="e65" data-dec="1" data-stepby="0.5" data-min="10" data-max="35" type="text" inputmode="decimal" autocomplete="off" aria-label="' + tr("År", "Years") + '" /><span>' + yrs + "</span></div></div>" +
+            '<p class="hint">' + tr("Ungefär som SCB:s livslängdstabell för Sverige. Används för chansen att leva till en viss ålder och för livsvarig tjänstepension. Den som går i pension i dag lever i genomsnitt något längre.", "Roughly as Statistics Sweden's (SCB) life table. Used for the chance of reaching an age and for a lifelong occupational payout. People retiring today will on average live somewhat longer.") + "</p></div>" +
+          '<button type="button" class="btn" id="reset">' + tr("Återställ alla värden", "Reset all values") + "</button>" +
+        "</div></details>" +
+      "</form>" +
+
+      '<div class="col">' +
+        '<section class="card" aria-live="polite"><p class="verdict" id="verdict"></p><p class="verdict-sub" id="verdict-sub"></p><p class="verdict-sub" id="verdict-run"></p></section>' +
+        '<div class="stats" id="stats"></div>' +
+        '<section class="card chart"><div class="head"><div><h2 id="chart-title"></h2><p class="sub" id="chart-sub"></p></div>' +
+          '<div class="sel"><label class="lab" for="chart" style="font-size:0.75rem;color:var(--muted-fg)">' + tr("Visa", "Show") + '</label><select id="chart">' +
+          chartList().map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + "</option>"; }).join("") + "</select></div></div>" +
+          '<ul class="legend" id="legend"></ul><div class="plot" id="plot1"><svg role="img"></svg><div class="tooltip"></div></div></section>' +
+        '<section class="card chart"><div class="head"><div><h2>' + tr("Varifrån pengarna kommer", "Where the money comes from") + '</h2><p class="sub">' +
+          tr("Per år efter skatt. Skatten fördelas på pensionerna efter storlek. Den streckade linjen är dina utgifter.", "Per year after tax. The tax is shared among the pensions by size. The dashed line is your spending.") + "</p></div>" +
+          seg("srcOpt", [["a", tr("Val A", "Choice A")], ["b", tr("Val B", "Choice B")]]) + "</div>" +
+          '<ul class="legend" id="legend2"></ul><div class="plot" id="plot2"><svg role="img"></svg><div class="tooltip"></div></div></section>' +
+        '<section class="card tbl life"><h2>' + tr("Om du lever till …", "If you live to …") + '</h2><p class="sub" id="life-sub"></p>' +
+          '<div class="scroll"><table><thead><tr id="life-head"></tr></thead><tbody id="life-body"></tbody></table></div></section>' +
+        '<section class="card quick"><h2>' + tr("Snabbkoll: uttagsnivå", "Quick check: withdrawal rate") + '</h2><p class="sub">' +
+          tr("Räknat som i amerikanska exempel på att vänta med pensionen: före skatt och utan avkastning. Medan du väntar betalar portföljen det högre beloppet, så att din inkomst är lika hög hela tiden. Det som avsätts för det dras från portföljen.",
+             "Calculated as in US examples of delaying the public pension: before tax and without returns. While you wait, the portfolio pays the higher amount, so your income stays the same throughout. What is set aside for that comes off the portfolio.") +
+          '</p><div class="qwrap"><table><thead><tr id="quick-head"></tr></thead><tbody id="quick-body"></tbody></table></div><p class="sub" id="quick-note"></p></section>' +
+        '<details class="card table" id="ytable"><summary><h2>' + tr("År för år", "Year by year") + "</h2>" + seg("tblOpt", [["a", tr("Val A", "Choice A")], ["b", tr("Val B", "Choice B")]]) + "</summary>" +
+          '<div class="toolbar"><p class="sub" id="ytable-sub" style="margin:0"></p><div class="row"><button type="button" class="btn" id="csv">CSV</button><button type="button" class="btn" id="xls">Excel</button></div></div>' +
+          '<div class="scroll"><table><thead><tr id="y-head"></tr></thead><tbody id="y-body"></tbody></table></div></details>' +
+        '<section class="note" id="note"></section>' +
+      "</div>";
+    fillKommun();
+    renderNote();
+    bind();
+    syncInputs();
+    render();
+  }
+  function fillKommun() {
+    var sel = $("kommun");
+    sel.innerHTML = '<option value="">' + tr("— Välj kommun —", "— Choose a municipality —") + "</option>" +
+      Object.keys(KOMMUNALSKATT_2026).sort(function (a, b) { return a.localeCompare(b, "sv"); }).map(function (n) {
+        return '<option value="' + esc(n) + '">' + esc(n) + " (" + dec(KOMMUNALSKATT_2026[n], 2) + tr(" %", "%") + ")</option>";
+      }).join("");
+  }
+
+  // ═══ Render ═══════════════════════════════════════════════════════════════
+  var last = null;
+  function render() {
+    var s = eff(), p = params(), c = compare(p);
+    last = { s: s, p: p, c: c };
+    var rA = c.at(c.A, s.L), rB = c.at(c.B, s.L), diff = rB.np - rA.np;
+    var afterTax = p.tax ? tr("efter skatt", "after tax") : tr("(utan inkomstskatt)", "(without income tax)");
+
+    // Hints next to the inputs
+    var rik = riktalderOf(s.by), earliest = rik - 3, xa = null;
+    for (var a = s.R; a <= 110; a++) if (a >= xAge(s.by + a, s.by)) { xa = a; break; }
+    $("by-hint").textContent = tr("Riktålder " + rik + " år. Inkomstpension tidigast från " + earliest + " år. Lägre skatt (förhöjt grundavdrag) från " + xa + " år.",
+      "Target retirement age " + rik + ". Income pension from age " + earliest + " at the earliest. Lower tax (higher basic allowance) from age " + xa + ".");
+    var aw = $("aStart-hint");
+    if (s.aStart < earliest) { aw.textContent = tr("Inkomstpensionen kan tidigast tas ut vid " + earliest + " år för dig.", "You can take the income pension from age " + earliest + " at the earliest."); aw.className = "hint warn"; }
+    else { aw.textContent = ""; aw.className = "hint"; }
+    var wait = s.bStart - s.aStart, ratio = s.aMonthly > 0 ? s.bMonthly / s.aMonthly : 0;
+    $("b-hint").textContent = s.aMonthly > 0
+      ? tr("B ger " + formatPercent((ratio - 1) * 100, 0) + " mer per månad, " + formatPercent((Math.pow(ratio, 1 / wait) - 1) * 100, 1) + " per års väntan.",
+           "B pays " + formatPercent((ratio - 1) * 100, 0) + " more a month, " + formatPercent((Math.pow(ratio, 1 / wait) - 1) * 100, 1) + " per year of waiting.") : "";
+    $("L-hint").textContent = tr("Chans att leva till " + s.L + " år: ", "Chance of living to " + s.L + ": ") + formatPercent(c.surv(s.L) * 100, 0) +
+      tr(" (räknat från " + s.R + " år).", " (from age " + s.R + ").");
+    $("spend-hint").textContent = tr("Det är " + formatSek(s.spend / 12) + " i månaden att leva på.", "That is " + formatSek(s.spend / 12) + " a month to live on.");
+    var occTxt = function (o, rs) {
+      if (s.occ <= 0) return tr("Inget kapital angivet.", "No capital entered.");
+      return "≈ " + perMonth(rs.plan.pay / 12) + tr(" före skatt, ", " before tax, ") +
+        (o.occYears === 0 ? tr("livsvarigt från " + o.occStart + " år", "lifelong from age " + o.occStart) : tr("från " + o.occStart + " till " + (o.occStart + o.occYears - 1) + " år", "from age " + o.occStart + " to " + (o.occStart + o.occYears - 1))) + ".";
+    };
+    $("occ-hint").textContent = (s.occDiff ? tr("Val A: ", "Choice A: ") : "") + occTxt(p.A, c.A);
+    $("bocc-hint").textContent = occTxt(p.B, c.B);
+    $("slr-hint").textContent = tr("Skatten på ISK blir " + formatPercent((s.slr + 1) * 0.3, 3) + " av kapitalet över den skattefria nivån, avkastningsskatten på tjänstepension " + formatPercent(s.slr * 0.15, 3) + " per år.",
+      "The ISK tax is " + formatPercent((s.slr + 1) * 0.3, 3) + " of the capital above the tax-free level, the yield tax on occupational pension " + formatPercent(s.slr * 0.15, 3) + " a year.");
+    $("later-hint").textContent = tr("Det blir " + formatSek(s.spend * s.laterPct / 100) + " per år från " + s.laterAge + " år.", "That is " + formatSek(s.spend * s.laterPct / 100) + " a year from age " + s.laterAge + ".");
+
+    // Verdict
+    var better = diff >= 0 ? "b" : "a";
+    var v = $("verdict");
+    v.innerHTML = tr("Om du lever till <b>" + s.L + " år</b> ger <b>", "If you live to <b>" + s.L + "</b>, <b>") +
+      esc(better === "b" ? tr("val B (vänta till " + s.bStart + " år)", "choice B (waiting until " + s.bStart + ")") : tr("val A (börja vid " + s.aStart + " år)", "choice A (starting at " + s.aStart + ")")) +
+      "</b> " + tr("mest: ", "comes out ahead: ") + "<b>" + esc(formatSek(Math.abs(diff))) + "</b> " +
+      tr("mer kvar " + afterTax + " vid " + s.L + " år.", "more left " + afterTax + " at " + s.L + ".");
+    var sub = c.be !== null
+      ? tr("Att vänta till " + s.bStart + " år går jämnt ut vid <b>" + c.be + " år</b> (" + (p.tax ? "efter skatt och " : "") + "med avkastning på sparandet). Chansen att leva så länge är ungefär <b>" + formatPercent(c.surv(c.be) * 100, 0) + "</b>.",
+           "Waiting until " + s.bStart + " breaks even at <b>age " + c.be + "</b> (" + (p.tax ? "after tax and " : "") + "with the return on savings). The chance of living that long is about <b>" + formatPercent(c.surv(c.be) * 100, 0) + "</b>.")
+      : tr("Att vänta till " + s.bStart + " år går inte jämnt ut före 110 år.", "Waiting until " + s.bStart + " does not break even before age 110.");
+    if (c.be !== null && c.beSimple !== null && c.beSimple !== c.be) sub += " " + tr("Räknat bara på inkomstpensionen före skatt och utan avkastning blir brytpunkten " + c.beSimple + " år.", "Counting only the income pension before tax and without returns, the break-even age is " + c.beSimple + ".");
+    $("verdict-sub").innerHTML = sub;
+    var run = [];
+    if (c.runA !== null && c.runA <= s.L) run.push(tr("i val A vid " + c.runA + " år", "in choice A at " + c.runA));
+    if (c.runB !== null && c.runB <= s.L) run.push(tr("i val B vid " + c.runB + " år", "in choice B at " + c.runB));
+    $("verdict-run").className = "verdict-sub" + (run.length ? " warn" : "");
+    $("verdict-run").textContent = run.length ? tr("Sparandet tar slut ", "The savings run out ") + run.join(tr(" och ", " and ") ) + tr(". Därefter täcks inte hela utgiften – det räknas som ett minus i kapitalet.", ". After that the spending is not fully covered – this counts as a minus in the capital.")
+      : tr("Pengarna räcker till " + s.L + " år i båda valen.", "The money lasts to age " + s.L + " in both choices.");
+
+    // Tiles
+    var tile = function (k, rs, run_, mx) {
+      var r = c.at(rs, s.L), col = k === "a" ? COLORS.a : COLORS.b;
+      return '<div class="stat" style="border-top-color:' + col + '"><div class="eyebrow">' + esc(optLong(k, s)) + (better === k ? '<span class="badge">' + tr("BÄST", "BEST") + "</span>" : "") + "</div>" +
+        '<div class="v">' + esc(formatSek(r.np)) + '</div><div class="n">' + (r.np >= 0 ? tr("kvar vid " + s.L + " år, " + afterTax, "left at " + s.L + ", " + afterTax)
+          : tr("utgifter som inte täcks fram till " + s.L + " år", "spending not covered up to age " + s.L)) + "<br>" +
+        (run_ !== null && run_ <= s.L ? tr("Sparandet tar slut vid " + run_ + " år", "Savings run out at " + run_) : tr("Räcker hela vägen", "Lasts all the way")) + "<br>" +
+        tr("Högsta utgift som räcker: ", "Highest spending that lasts: ") + esc(perYear(mx)) + "</div></div>";
+    };
+    $("stats").innerHTML = tile("a", c.A, c.runA, c.maxA) + tile("b", c.B, c.runB, c.maxB) +
+      '<div class="stat" style="border-top-color:' + COLORS.occ + '"><div class="eyebrow">' + tr("Brytpunkt", "Break-even age") + '</div><div class="v">' +
+        (c.be !== null ? esc(ageTxt(c.be)) : "—") + '</div><div class="n">' + (p.tax ? tr("efter skatt, med avkastning", "after tax, with returns") : tr("med avkastning", "with returns")) + "<br>" +
+        tr("Före skatt utan avkastning: ", "Before tax, no returns: ") + (c.beSimple !== null ? esc(ageTxt(c.beSimple)) : "—") + "<br>" +
+        tr("Chans att leva dit: ", "Chance of living that long: ") + (c.be !== null ? esc(formatPercent(c.surv(c.be) * 100, 0)) : "—") + "</div></div>" +
+      '<div class="stat" style="border-top-color:' + COLORS.other + '"><div class="eyebrow">' + tr("Vägt med livslängden", "Weighted by life expectancy") + '</div><div class="v">' +
+        esc(formatSignedSek(c.exp)) + '</div><div class="n">' + tr("förväntat utfall av att vänta (B − A), vägt med chansen att dö vid varje ålder", "expected result of waiting (B − A), weighted by the chance of dying at each age") + "</div></div>";
+
+    renderChart();
+    renderSources();
+    renderLife();
+    renderQuick();
+    renderYearTable();
+  }
+
+  // ─── Charts ──────────────────────────────────────────────────────────────
+  function niceStep(raw) {
+    if (raw <= 0) return 1;
+    var p = Math.pow(10, Math.floor(Math.log10(raw)));
+    var ms = [1, 2, 2.5, 5, 10];
+    for (var k = 0; k < ms.length; k++) if (ms[k] * p >= raw) return ms[k] * p;
+    return 10 * p;
+  }
+  // spec: labels, lines [{name,color,values,dash}], bars [{name,color,values}] (stacked), barColor(j,v) for a single
+  // signed bar series, yfmt, fmt, title(j), marks [{i,text,color}], hline {v,text,color}, clipMin, tipExtra(j) → rows
+  function drawChart(hostId, spec) {
+    var host = $(hostId), svg = host.querySelector("svg"), tip = host.querySelector(".tooltip");
+    var W = Math.max(300, Math.min(820, host.clientWidth || 800));
+    var H = W < 520 ? 300 : 350, L = 64, R = 12, T = 36, B = 28;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var n = spec.labels.length, lines = spec.lines || [], bars = spec.bars || [];
+    var hi = -Infinity, lo = Infinity, j, k;
+    var top = [], bot = [];
+    for (j = 0; j < n; j++) {
+      var up = 0, dn = 0;
+      bars.forEach(function (b) { var v = b.values[j]; if (v == null || !Number.isFinite(v)) return; if (v >= 0) up += v; else dn += v; });
+      top.push(up); bot.push(dn);
+      if (bars.length) { hi = Math.max(hi, up); lo = Math.min(lo, dn); }
+      lines.forEach(function (l) { var v = l.values[j]; if (v != null && Number.isFinite(v)) { hi = Math.max(hi, v); lo = Math.min(lo, v); } });
+    }
+    if (spec.hline) { hi = Math.max(hi, spec.hline.v); lo = Math.min(lo, spec.hline.v); }
+    if (!Number.isFinite(hi)) { hi = 1; lo = 0; }
+    hi = Math.max(hi, 0); lo = Math.min(lo, 0);
+    if (spec.clipMin != null) lo = Math.max(lo, spec.clipMin);
+    if (spec.clipMax != null) hi = Math.min(hi, spec.clipMax);
+    var step = niceStep((hi - lo) / 5 || 1);
+    var yMax = Math.ceil(hi / step - 1e-9) * step, yMin = Math.floor(lo / step + 1e-9) * step;
+    if (yMax === yMin) yMax = yMin + step;
+    var range = yMax - yMin;
+    var bw = (W - L - R) / n;
+    var x = function (i) { return L + (i + 0.5) * bw; };
+    var y = function (v) { return T + (1 - (clamp(v, yMin, yMax) - yMin) / range) * (H - T - B); };
+    var out = "", v;
+    for (v = yMin; v <= yMax + 1e-6; v += step) {
+      var z = Math.abs(v) < 1e-9;
+      out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="' + (z ? "#8a94a0" : "#e7e5e0") + '"' + (z ? "" : ' stroke-dasharray="3 3"') + "/>" +
+        '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(spec.yfmt(v)) + "</text>";
+    }
+    var every = Math.max(1, Math.ceil(n / (W < 520 ? 8 : 14)));
+    var first = spec.labels[0] % 5 === 0 ? 0 : (5 - spec.labels[0] % 5) % 5;
+    if (every < 5) first = 0;
+    else every = Math.ceil(every / 5) * 5;
+    for (var i = first; i < n; i += every) out += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(spec.labels[i]) + "</text>";
+    // bars
+    var gap = Math.min(3, bw * 0.25), barW = Math.max(1, bw - gap);
+    for (j = 0; j < n; j++) {
+      var accUp = 0, accDn = 0;
+      for (k = 0; k < bars.length; k++) {
+        v = bars[k].values[j];
+        if (v == null || !Number.isFinite(v) || v === 0) continue;
+        var y0, y1;
+        if (v >= 0) { y0 = y(accUp + v); y1 = y(accUp); accUp += v; } else { y0 = y(accDn); y1 = y(accDn + v); accDn += v; }
+        var col = spec.barColor ? spec.barColor(j, v) : bars[k].color;
+        out += '<rect x="' + (x(j) - barW / 2).toFixed(1) + '" y="' + y0.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + Math.max(0.5, y1 - y0).toFixed(1) + '" fill="' + col + '"' + (bars[k].opacity ? ' fill-opacity="' + bars[k].opacity + '"' : "") + "/>";
+      }
+    }
+    if (spec.hline) out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(spec.hline.v) + '" y2="' + y(spec.hline.v) + '" stroke="' + spec.hline.color + '" stroke-width="1.5" stroke-dasharray="6 4"/>';
+    // lines
+    lines.forEach(function (l) {
+      var d = "", pen = false;
+      for (var q = 0; q < n; q++) {
+        var val = l.values[q];
+        if (val == null || !Number.isFinite(val)) { pen = false; continue; }
+        d += (pen ? "L" : "M") + x(q).toFixed(1) + "," + y(val).toFixed(1) + " "; pen = true;
+      }
+      out += '<path d="' + d + '" fill="none" stroke="' + l.color + '" stroke-width="' + (l.dash ? 1.5 : 2.5) + '"' + (l.dash ? ' stroke-dasharray="5 4"' : "") + ' stroke-linejoin="round" stroke-linecap="round"/>';
+    });
+    // vertical marks (life expectancy, break-even)
+    var prevX = null, lift = false;
+    (spec.marks || []).filter(function (m) { return m && m.i != null && m.i >= 0 && m.i < n; })
+      .sort(function (a, b) { return a.i - b.i; }).forEach(function (m) {
+        var anchor = x(m.i) > W - 90 ? "end" : "start", dx = anchor === "end" ? -4 : 4;
+        lift = prevX !== null && Math.abs(x(m.i) - prevX) < 110 ? !lift : false;
+        prevX = x(m.i);
+        out += '<line x1="' + x(m.i) + '" x2="' + x(m.i) + '" y1="' + (T - (lift ? 16 : 4)) + '" y2="' + (H - B) + '" stroke="' + m.color + '" stroke-width="1.25" stroke-dasharray="2 3"/>' +
+          '<text class="mk" x="' + (x(m.i) + dx) + '" y="' + (T - (lift ? 20 : 8)) + '" text-anchor="' + anchor + '" style="fill:' + m.color + '">' + esc(m.text) + "</text>";
+      });
+    out += '<line class="cursor" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="#545f6c" stroke-opacity="0.5" visibility="hidden"/><g class="dots"></g>';
+    svg.innerHTML = out;
+    var cursor = svg.querySelector(".cursor"), dots = svg.querySelector(".dots");
+    var show = function (clientX) {
+      var box = svg.getBoundingClientRect();
+      var sx = (clientX - box.left) / box.width * W;
+      var jj = Math.min(n - 1, Math.max(0, Math.floor((sx - L) / bw)));
+      cursor.setAttribute("x1", String(x(jj))); cursor.setAttribute("x2", String(x(jj))); cursor.setAttribute("visibility", "visible");
+      dots.innerHTML = lines.filter(function (l) { return !l.dash && l.values[jj] != null && Number.isFinite(l.values[jj]); }).map(function (l) {
+        return '<circle cx="' + x(jj) + '" cy="' + y(l.values[jj]) + '" r="4" fill="' + l.color + '" stroke="#fff" stroke-width="1.5"/>';
+      }).join("");
+      var rowsT = [];
+      bars.forEach(function (b) { if (b.values[jj] != null && (b.values[jj] !== 0 || b.always)) rowsT.push([b.name, spec.fmt(b.values[jj]), b.color]); });
+      lines.forEach(function (l) { if (l.values[jj] != null) rowsT.push([l.name, spec.fmt(l.values[jj]), l.color]); });
+      var extra = spec.tipExtra ? spec.tipExtra(jj) : [];
+      tip.innerHTML = "<b>" + esc(spec.title(jj)) + "</b>" + rowsT.map(function (r) {
+        return '<div class="t"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:' + r[2] + ';margin-right:6px"></i>' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></div>";
+      }).join("") + extra.map(function (r) { return '<div class="t' + (r[2] ? " sum" : "") + '"><span>' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></div>"; }).join("");
+      tip.style.display = "block";
+      var px = x(jj) / W * box.width;
+      tip.style.left = (px > box.width / 2 ? px - tip.offsetWidth - 12 : px + 12) + "px";
+      tip.style.top = "8px";
+    };
+    var hide = function () { tip.style.display = "none"; cursor.setAttribute("visibility", "hidden"); dots.innerHTML = ""; };
+    svg.onpointermove = function (e) { show(e.clientX); };
+    svg.onpointerdown = function (e) { show(e.clientX); };
+    svg.onpointerleave = hide;
+    svg.setAttribute("aria-label", spec.aria || "");
+  }
+  function legendHtml(items) {
+    return items.map(function (x) { return '<li><i class="' + (x.dash ? "dash" : x.box ? "box" : "") + '" style="background:' + x.color + '"></i>' + esc(x.name) + "</li>"; }).join("");
+  }
+  function displayAges(s) { var end = Math.min(110, Math.max(100, s.L + 5)), a = []; for (var x = s.R; x <= end; x++) a.push(x); return a; }
+  function renderChart() {
+    var s = last.s, p = last.p, c = last.c, ages = displayAges(s), n = ages.length;
+    var idx = function (age) { return age - s.R; };
+    var pick = function (rs, f) { return ages.map(function (a) { return f(rs[idx(a)], a); }); };
+    var la = optLong("a", s), lb = optLong("b", s);
+    var title = function (j) { return tr("Ålder ", "Age ") + ages[j] + " (" + (s.by + ages[j]) + ")"; };
+    var mL = { i: idx(s.L), text: tr("Plan " + s.L, "Plan " + s.L), color: "#545f6c" };
+    var mBE = c.be !== null ? { i: idx(c.be), text: tr("Brytpunkt " + c.be, "Break-even " + c.be), color: COLORS.b } : null;
+    var spec, sub, legend;
+    var kr = function (v) { return formatSek(v); };
+    if (s.chart === "np") {
+      spec = { lines: [{ name: la, color: COLORS.a, values: pick(c.A, function (r) { return r.np; }) }, { name: lb, color: COLORS.b, values: pick(c.B, function (r) { return r.np; }) }],
+        marks: [mL].concat(mBE ? [mBE] : []), fmt: kr };
+      sub = tr("Sparande + tjänstepension som inte betalats ut (minus skatt), minus de utgifter som inte kunnat täckas. Ett minus betyder att pengarna tagit slut.",
+        "Savings + occupational pension not yet paid out (less tax), minus the spending that could not be covered. A minus means the money has run out.");
+    } else if (s.chart === "diff") {
+      spec = { lines: [{ name: tr("B − A", "B − A"), color: COLORS.b, values: pick(c.B, function (r, a) { return r.np - c.A[idx(a)].np; }) }], marks: [mL].concat(mBE ? [mBE] : []), fmt: function (v) { return formatSignedSek(v); } };
+      sub = tr("Hur mycket mer kapital (efter skatt) du har kvar med val B än med val A. Över noll lönar det sig att ha väntat.", "How much more capital (after tax) choice B leaves than choice A. Above zero, waiting has paid off.");
+    } else if (s.chart === "cum") {
+      var mS = c.beSimple !== null ? { i: idx(c.beSimple), text: tr("Brytpunkt " + c.beSimple, "Break-even " + c.beSimple), color: COLORS.b } : null;
+      spec = { lines: [{ name: la, color: COLORS.a, values: pick(c.A, function (r) { return r.cumIp; }) }, { name: lb, color: COLORS.b, values: pick(c.B, function (r) { return r.cumIp; }) }],
+        marks: [mL].concat(mS ? [mS] : []), fmt: kr };
+      sub = tr("Summan av all inkomstpension du fått, före skatt och utan avkastning – den enklaste brytpunkten.", "The sum of all income pension received, before tax and without returns – the simplest break-even.");
+    } else if (s.chart === "net") {
+      spec = { lines: [{ name: la, color: COLORS.a, values: pick(c.A, function (r) { return r.netInc; }) }, { name: lb, color: COLORS.b, values: pick(c.B, function (r) { return r.netInc; }) },
+        { name: tr("Utgifter", "Spending"), color: COLORS.spend, dash: true, values: pick(c.A, function (r) { return r.S; }) }], marks: [mL], fmt: kr };
+      sub = tr("Alla pensioner efter skatt. Avståndet upp till utgifterna tas från sparandet.", "All pensions after tax. The gap up to the spending is taken from savings.");
+    } else if (s.chart === "irr") {
+      var netRet = s.ret - s.fee;
+      var vals = ages.map(function (a, j) { var v = c.irrN[idx(a)]; return v === null ? null : v === -Infinity ? -100 : v === Infinity ? 100 : v * 100; });
+      spec = { bars: [{ name: tr("Avkastning på att vänta, efter skatt", "Return on waiting, after tax"), color: COLORS.occ, values: vals }],
+        barColor: function (j, v) { return v >= netRet ? COLORS.good : v >= 0 ? COLORS.occ : COLORS.unc; },
+        hline: { v: netRet, color: COLORS.isk }, clipMin: -20, clipMax: 15, marks: [mL],
+        fmt: function (v) { return v <= -99.9 ? "< −99 %" : formatPercent(v, 1); }, yfmt: function (v) { return formatPercent(v, 0); },
+        tipExtra: function (j) { var g = c.irrG[idx(ages[j])]; return g === null ? [] : [[tr("Före skatt", "Before tax"), g === -Infinity ? "< −99 %" : formatPercent(g * 100, 1)], [tr("Din avkastning efter avgift", "Your return after fees"), formatPercent(netRet, 1)]]; } };
+      sub = tr("Om du lever till en viss ålder: den årliga avkastningen du i praktiken får på den pension du avstår för att vänta. Är den högre än avkastningen på ditt sparande (streckad linje) lönar det sig att vänta.",
+        "If you live to a given age: the yearly return you effectively earn on the pension you give up by waiting. If it is higher than the return on your savings (dashed line), waiting pays off.");
+    } else {
+      spec = { lines: [{ name: tr("Chans att vara i livet", "Chance of being alive"), color: COLORS.other, values: ages.map(function (a) { return c.surv(a) * 100; }) }],
+        marks: [mL].concat(mBE ? [mBE] : []), fmt: function (v) { return formatPercent(v, 0); }, yfmt: function (v) { return formatPercent(v, 0); } };
+      sub = tr("Räknat från " + s.R + " år, med en återstående livslängd vid 65 år på " + dec(s.e65, 1).replace(/[.,]0$/, "") + " år (ändra under Fler inställningar).",
+        "From age " + s.R + ", with a remaining life expectancy at 65 of " + dec(s.e65, 1).replace(/[.,]0$/, "") + " years (change under More settings).");
+    }
+    spec.labels = ages; spec.title = title;
+    spec.yfmt = spec.yfmt || shortKr;
+    spec.aria = chartList().filter(function (x) { return x[0] === s.chart; })[0][1];
+    $("chart-title").textContent = spec.aria;
+    $("chart-sub").textContent = sub;
+    legend = (spec.lines || []).map(function (l) { return { name: l.name, color: l.color, dash: l.dash }; });
+    if (s.chart === "irr") legend = [{ name: tr("Lönar sig mer än sparandet", "Beats your savings"), color: COLORS.good, box: true }, { name: tr("Positiv men lägre", "Positive but lower"), color: COLORS.occ, box: true }, { name: tr("Negativ", "Negative"), color: COLORS.unc, box: true }, { name: tr("Din avkastning på sparandet", "Your return on savings"), color: COLORS.isk, dash: true }];
+    $("legend").innerHTML = legendHtml(legend);
+    drawChart("plot1", spec);
+  }
+  function renderSources() {
+    var s = last.s, c = last.c, rs = s.srcOpt === "b" ? c.B : c.A, ages = displayAges(s);
+    var rows = ages.map(function (a) { return rs[a - s.R]; });
+    var share = function (r, v) { return r.T > 0 ? v - r.tax * v / r.T : 0; };
+    var bars = [
+      { name: tr("Inkomstpension", "Income pension"), color: COLORS.ip, values: rows.map(function (r) { return share(r, r.ip); }) },
+      { name: tr("Tjänstepension", "Occupational pension"), color: COLORS.occ, values: rows.map(function (r) { return share(r, r.occ); }) },
+      { name: tr("Premiepension m.m.", "Premium pension etc."), color: COLORS.other, values: rows.map(function (r) { return share(r, r.other); }) },
+      { name: tr("Uttag ur sparandet", "Drawn from savings"), color: COLORS.isk, values: rows.map(function (r) { return r.D; }) },
+      { name: tr("Saknas", "Missing"), color: COLORS.unc, opacity: 0.55, values: rows.map(function (r) { return r.unc; }) }
+    ];
+    var used = bars.filter(function (b) { return b.values.some(function (v) { return v > 0.5; }); });
+    $("legend2").innerHTML = legendHtml(used.map(function (b) { return { name: b.name, color: b.color, box: true }; }).concat([{ name: tr("Utgifter", "Spending"), color: COLORS.spend, dash: true }]));
+    drawChart("plot2", {
+      labels: ages, bars: used, lines: [{ name: tr("Utgifter", "Spending"), color: COLORS.spend, dash: true, values: rows.map(function (r) { return r.S; }) }],
+      fmt: function (v) { return formatSek(v); }, yfmt: shortKr, marks: [{ i: s.L - s.R, text: tr("Plan " + s.L, "Plan " + s.L), color: "#545f6c" }],
+      title: function (j) { return optLong(s.srcOpt, s) + " · " + tr("ålder ", "age ") + ages[j]; },
+      tipExtra: function (j) { var r = rows[j]; return [[tr("Skatt", "Tax"), formatSek(r.tax)]].concat(r.surplus > 0.5 ? [[tr("Sparas (överskott)", "Saved (surplus)"), formatSek(r.surplus)]] : []).concat([[tr("Sparande kvar", "Savings left"), formatSek(r.isk), true]]); },
+      aria: tr("Varifrån pengarna kommer", "Where the money comes from")
+    });
+  }
+
+  // ─── Tables ──────────────────────────────────────────────────────────────
+  function pctCell(v) {
+    if (v === null) return '<td class="dim">–</td>';
+    if (v === -Infinity) return '<td class="neg">&lt; −99' + tr("\xA0%", "%") + "</td>";
+    if (v === Infinity) return '<td class="pos">&gt; 100' + tr("\xA0%", "%") + "</td>";
+    return '<td class="' + (v < 0 ? "neg" : "pos") + '">' + esc(formatPercent(v * 100, 1)) + "</td>";
+  }
+  function renderLife() {
+    var s = last.s, c = last.c;
+    $("life-sub").innerHTML = tr("Som tabellen över att vänta med pensionen: vad varje val ger om du lever till och med en viss ålder. ◆ = brytpunkten efter skatt. Klicka på en rad för att planera till den åldern.",
+      "Like the table on delaying the pension: what each choice gives if you live through a given age. ◆ = the break-even age after tax. Click a row to plan to that age.");
+    var heads = [tr("Ålder", "Age"), tr("Chans att leva dit", "Chance to live to it"), tr("Inkomstpension A, kr/år", "Income pension A, SEK/yr"), tr("Inkomstpension B, kr/år", "Income pension B, SEK/yr"),
+      tr("Skillnad B − A, kr/år", "Difference B − A, SEK/yr"), tr("Avkastning på att vänta, före skatt", "Return on waiting, before tax"), tr("… efter skatt", "… after tax"),
+      tr("Kapital kvar A", "Capital left A"), tr("Kapital kvar B", "Capital left B"), tr("B − A", "B − A")];
+    $("life-head").innerHTML = heads.map(function (h, i) { return '<th scope="col"' + (i ? ' class="wrap"' : "") + ">" + esc(h) + "</th>"; }).join("");
+    var start = s.R, end = Math.min(110, Math.max(100, s.L + 5)), html = "";
+    for (var a = start; a <= end; a++) {
+      var ra = c.at(c.A, a), rb = c.at(c.B, a), i = a - s.R, d = rb.np - ra.np;
+      html += '<tr data-age="' + a + '" class="' + (a === s.L ? "cur" : "") + (a === c.be ? " be" : "") + '">' +
+        "<td>" + a + "</td><td>" + esc(formatPercent(c.surv(a) * 100, 0)) + "</td><td>" + num.format(Math.round(ra.ip)) + "</td><td>" + num.format(Math.round(rb.ip)) + "</td>" +
+        '<td class="' + (rb.ip - ra.ip < 0 ? "neg" : "") + '">' + num.format(Math.round(rb.ip - ra.ip)) + "</td>" + pctCell(c.irrG[i]) + pctCell(c.irrN[i]) +
+        "<td>" + num.format(Math.round(ra.np)) + "</td><td>" + num.format(Math.round(rb.np)) + '</td><td class="' + (d >= 0 ? "pos" : "neg") + '">' + (d > 0 ? "+" : "") + num.format(Math.round(d)) + "</td></tr>";
+    }
+    $("life-body").innerHTML = html;
+    each("#life-body tr", function (tr_) { tr_.onclick = function () { state.L = Number(tr_.dataset.age); syncInputs(); render(); }; });
+  }
+  function renderQuick() {
+    var s = last.s, cap = s.isk + s.occ, other = s.pp * 12;
+    var col = function (start, monthly) {
+      var P = monthly * 12, set = Math.max(0, start - s.R) * P, rem = cap - set, w = s.spend - P - other;
+      return { P: P, w: w, set: set, rem: rem, rate: rem > 0 ? w / rem : null };
+    };
+    var A = col(s.aStart, s.aMonthly), B = col(s.bStart, s.bMonthly);
+    $("quick-head").innerHTML = "<th></th><th scope=\"col\">" + esc(optLong("a", s)) + "</th><th scope=\"col\">" + esc(optLong("b", s)) + "</th>";
+    var row = function (label, a, b, cls) { return '<tr class="' + (cls || "") + '"><td>' + esc(label) + "</td><td>" + a + "</td><td>" + b + "</td></tr>"; };
+    var k = function (v) { return esc(formatSek(v)); };
+    var rate = function (x) { return x.rate === null ? "—" : esc(formatPercent(x.rate * 100, 2)); };
+    $("quick-body").innerHTML =
+      row(tr("Utgiftsmål per år", "Spending goal per year"), k(s.spend), k(s.spend)) +
+      row(tr("Inkomstpension per år", "Income pension per year"), k(A.P), k(B.P)) +
+      (other > 0 ? row(tr("Premiepension m.m. per år", "Premium pension etc. per year"), k(other), k(other)) : "") +
+      row(tr("Uttag från portföljen per år", "Withdrawal from the portfolio per year"), k(A.w), k(B.w)) +
+      row(tr("Portfölj (sparande + tjänstepension)", "Portfolio (savings + occupational pension)"), k(cap), k(cap)) +
+      row(tr("Avsatt för att vänta", "Set aside for waiting"), k(A.set), k(B.set)) +
+      row(tr("Kvar i portföljen", "Remaining portfolio"), k(A.rem), k(B.rem)) +
+      row(tr("Uttagsnivå", "Withdrawal rate"), rate(A), rate(B), "tot");
+    var better = A.rate !== null && B.rate !== null ? (B.rate < A.rate ? "b" : "a") : null;
+    $("quick-note").textContent = better === null ? "" : tr(
+      "Avsatt = antal år till start × årsbeloppet. En lägre uttagsnivå gör att portföljen klarar sig längre. Här ger " + (better === "b" ? "val B" : "val A") + " den lägre nivån. Med svenska belopp ökar pensionen ofta mindre per års väntan än i de amerikanska exemplen, och då kan det gå åt andra hållet.",
+      "Set aside = years until the start × the yearly amount. A lower withdrawal rate makes the portfolio last longer. Here " + (better === "b" ? "choice B" : "choice A") + " gives the lower rate. With Swedish amounts the pension often grows less per year of waiting than in the US examples, and then it can go the other way.");
+  }
+  var tblCols = [], tblRows = [];
+  function renderYearTable() {
+    var s = last.s, c = last.c, rs = s.tblOpt === "b" ? c.B : c.A;
+    $("ytable-sub").textContent = optLong(s.tblOpt, s) + " · " + tr("belopp per år, i dagens penningvärde", "amounts per year, in today's money");
+    tblCols = [
+      { l: tr("Ålder", "Age"), f: function (r) { return r.age; }, plain: true },
+      { l: tr("År", "Year"), f: function (r) { return r.yr; }, plain: true },
+      { l: tr("Inkomstpension", "Income pension"), f: function (r) { return r.ip; } },
+      { l: tr("Tjänstepension", "Occupational pension"), f: function (r) { return r.occ; } },
+      { l: tr("Premiepension m.m.", "Premium pension etc."), f: function (r) { return r.other; } },
+      { l: tr("Skatt", "Tax"), f: function (r) { return r.tax; } },
+      { l: tr("Pensioner efter skatt", "Pensions after tax"), f: function (r) { return r.netInc; } },
+      { l: tr("Uttag ur sparandet", "Drawn from savings"), f: function (r) { return r.D; } },
+      { l: tr("Sparat överskott", "Surplus saved"), f: function (r) { return r.surplus; } },
+      { l: tr("Utgifter", "Spending"), f: function (r) { return r.S; } },
+      { l: tr("Saknas", "Missing"), f: function (r) { return r.unc; } },
+      { l: tr("Skatt på ISK", "ISK tax"), f: function (r) { return r.iskTax; } },
+      { l: tr("Sparande vid årets slut", "Savings at year end"), f: function (r) { return r.isk; } },
+      { l: tr("Tjänstepension kvar", "Occupational pension left"), f: function (r) { return r.occBal; } },
+      { l: tr("Kapital efter skatt", "Capital after tax"), f: function (r) { return r.np; } }
+    ];
+    var end = Math.min(110, Math.max(100, s.L + 5));
+    tblRows = rs.filter(function (r) { return r.age <= end; });
+    $("y-head").innerHTML = tblCols.map(function (x, i) { return '<th scope="col"' + (i > 1 ? ' class="wrap"' : "") + ">" + esc(x.l) + "</th>"; }).join("");
+    $("y-body").innerHTML = tblRows.map(function (r) {
+      return '<tr class="' + (r.age === s.L ? "cur" : "") + '">' + tblCols.map(function (x) {
+        var v = x.f(r);
+        return "<td" + (x.l === tr("Saknas", "Missing") && v > 0 ? ' class="neg"' : "") + ">" + (x.plain ? v : num.format(Math.round(v))) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+  }
+  function renderNote() {
+    $("note").innerHTML = tr(
+      "<h2>Så räknar kalkylatorn</h2>" +
+      "<p>Varje år från att du slutar arbeta jämförs två val: inkomstpensionen från en tidig ålder med ett lägre belopp (A) eller från en senare ålder med ett högre belopp (B). Allt annat är lika: samma utgifter, samma sparande, samma tjänstepension och premiepension (om du inte väljer en annan tjänstepensionsutbetalning i val B).</p>" +
+      "<h3>Pengarna</h3><ul><li>Pensionerna beskattas tillsammans. Det som fattas upp till dina utgifter tas ur sparandet (ISK), skattefritt. Blir det över sparas det på ISK.</li>" +
+      "<li>Tjänstepensionen betalas ut från den ålder och under den tid du väljer. Beloppet räknas fram ur kapitalet med samma avkastning; livsvarigt med hänsyn till livslängden, så som ett försäkringsbolag gör. Försäkringsbolagets eget belopp kan skilja sig.</li>" +
+      "<li>Uttag ur sparandet görs mitt i året. Sparandet växer med avkastningen minus avgift; ISK-skatten är (statslåneräntan + 1 procentenhet) × 30 % av årets genomsnittliga kapital över den skattefria nivån. Tjänstepensionen betalar avkastningsskatt (statslåneräntan × 15 %).</li>" +
+      "<li>Tar sparandet slut räknas det som inte kan täckas som ett minus i kapitalet, så att valen går att jämföra även då.</li></ul>" +
+      "<h3>Skatten</h3><p>Som i Typfallsmodellen (Pensionsmyndigheten): grundavdrag efter ålder (förhöjt grundavdrag från riktåldern + 1, enligt de övergångsregler som gäller), kommunalskatt och begravningsavgift på den beskattningsbara inkomsten, statlig skatt över skiktgränsen 643 000 kr och public service-avgift. Inget jobbskatteavdrag. 2026 års regler gäller alla år, eftersom allt är i dagens penningvärde. Det förhöjda grundavdraget gör att samma pension beskattas lägre när du blivit äldre – därför kan det löna sig att leva på skattefritt sparande de första åren och ta den skattepliktiga pensionen senare.</p>" +
+      "<h3>Brytpunkt och avkastning på att vänta</h3><ul><li><b>Brytpunkt efter skatt</b>: den första åldern då val B har lika mycket eller mer kapital kvar än val A, med skatt och avkastning.</li>" +
+      "<li><b>Före skatt utan avkastning</b>: åldern då summan av inkomstpensionen i val B når summan i val A – så som brytpunkten ofta beskrivs.</li>" +
+      "<li><b>Avkastning på att vänta</b>: internräntan på skillnaden mellan valen (den pension du avstår under väntetiden mot den högre pensionen sedan) om du lever till och med en viss ålder. Efter skatt räknas det inkomstpensionen tillför efter skatt varje år. Jämför med avkastningen på ditt sparande: är internräntan högre lönar det sig att vänta.</li>" +
+      "<li><b>Vägt med livslängden</b>: skillnaden i kapital vid varje ålder, vägd med chansen att dö just det året. Ett positivt belopp betyder att det i genomsnitt lönar sig att vänta.</li></ul>" +
+      "<h3>Livslängd</h3><p>Chansen att leva till en viss ålder kommer från en Gompertz-kurva med samma lutning som Typfallsmodellens dödlighetsantagande, anpassad så att den återstående livslängden vid 65 år blir den du anger. Det är ett genomsnitt – din egen hälsa och livsstil kan säga mer.</p>" +
+      "<h3>Det här ingår inte</h3><ul><li>Garantipension, inkomstpensionstillägg och bostadstillägg (som kan påverkas av när du tar ut pensionen).</li><li>Lön efter att du slutat arbeta och nya pensionsrätter.</li><li>Uttag av en del av pensionen (25, 50 eller 75 %). Du kan också börja, sluta och börja om med inkomstpensionen.</li><li>Efterlevandeskydd och arv. Livsvarig pension ger inget kvar att ärva.</li></ul>",
+      "<h2>How the calculator works</h2>" +
+      "<p>For every year from when you stop working it compares two choices: the income pension from an early age with a smaller amount (A) or from a later age with a larger amount (B). Everything else is the same: the same spending, savings, occupational pension and premium pension (unless you choose a different occupational payout in choice B).</p>" +
+      "<h3>The money</h3><ul><li>The pensions are taxed together. What is missing up to your spending is taken from savings (ISK), tax-free. A surplus is saved on the ISK.</li>" +
+      "<li>The occupational pension is paid from the age and for the period you choose. The amount is worked out from the capital with the same return; lifelong payouts allow for life expectancy, as an insurer does. The insurer's own amount may differ.</li>" +
+      "<li>Withdrawals from savings are made mid-year. Savings grow with the return less the fee; the ISK tax is (the government borrowing rate + 1 percentage point) × 30% of the year's average capital above the tax-free level. The occupational pension pays yield tax (borrowing rate × 15%).</li>" +
+      "<li>If the savings run out, what cannot be covered counts as a minus in the capital, so the choices can still be compared.</li></ul>" +
+      "<h3>The tax</h3><p>As in Typfallsmodellen (the Swedish Pensions Agency's model): basic allowance by age (higher basic allowance from the target retirement age + 1, under the transition rules), municipal tax and burial fee on the taxable income, state tax above the SEK 643,000 threshold and the public service fee. No earned income tax credit. The 2026 rules apply to every year, since everything is in today's money. The higher basic allowance taxes the same pension less once you are older – which is why living on tax-free savings in the first years and taking the taxable pension later can pay off.</p>" +
+      "<h3>Break-even and the return on waiting</h3><ul><li><b>Break-even after tax</b>: the first age at which choice B has as much capital left as choice A, or more, with tax and returns.</li>" +
+      "<li><b>Before tax, no returns</b>: the age at which the sum of the income pension in choice B catches up with choice A – the way the break-even is often described.</li>" +
+      "<li><b>Return on waiting</b>: the internal rate of return on the difference between the choices (the pension you give up while waiting against the larger pension later) if you live through a given age. After tax, it uses what the income pension adds after tax each year. Compare it with the return on your savings: if it is higher, waiting pays off.</li>" +
+      "<li><b>Weighted by life expectancy</b>: the difference in capital at each age, weighted by the chance of dying in that year. A positive amount means waiting pays off on average.</li></ul>" +
+      "<h3>Life expectancy</h3><p>The chance of reaching an age comes from a Gompertz curve with the same slope as Typfallsmodellen's mortality assumption, fitted so the remaining life expectancy at 65 is the one you enter. It is an average – your own health and lifestyle may say more.</p>" +
+      "<h3>Not included</h3><ul><li>Guarantee pension, income pension supplement and housing supplement (which can depend on when you take the pension).</li><li>Pay after you stop working and new pension rights.</li><li>Taking part of the pension (25, 50 or 75%). You can also start, stop and restart the income pension.</li><li>Survivor cover and inheritance. A lifelong pension leaves nothing to inherit.</li></ul>");
+  }
+
+  // ═══ Inputs ═══════════════════════════════════════════════════════════════
+  var display = {
+    ret: function (v) { return formatPercent(v, 1); }, fee: function (v) { return formatPercent(v, 2); },
+    ipReal: function (v) { return (v > 0 ? "+" : "") + formatPercent(v, 1); }, slr: function (v) { return formatPercent(v, 2); },
+    laterPct: function (v) { return formatPercent(v, 0); }
+  };
+  function fieldText(input, v) {
+    if (input.dataset.plain) return String(v);
+    if (input.dataset.dec) return dec(v, Number(input.dataset.dec));
+    return groupDigits(String(Math.round(v)));
+  }
+  function syncInputs() {
+    var s = state;
+    each("input[type=range]", function (input) {
+      var key = input.dataset.key;
+      input.value = String(s[key]);
+      $(input.id + "-out").textContent = (display[key] || function (v) { return formatPercent(v, 1); })(s[key]);
+    });
+    each("input[data-key]:not([type=range]):not([type=checkbox])", function (input) {
+      if (document.activeElement !== input) input.value = fieldText(input, s[input.dataset.key]);
+    });
+    each("input[type=checkbox][data-key]", function (input) { input.checked = !!s[input.dataset.key]; });
+    each("[data-chip]", function (b) { b.classList.toggle("active", Number(s[b.dataset.chip]) === Number(b.dataset.val)); });
+    each("input[data-years]", function (input) {
+      var v = s[input.dataset.years];
+      if (document.activeElement !== input) input.value = [0, 5, 10, 15, 20].indexOf(v) >= 0 ? "" : String(v);
+    });
+    each("[data-seg]", function (b) { b.classList.toggle("active", String(s[b.dataset.seg]) === b.dataset.val); });
+    $("bOcc").hidden = !s.occDiff;
+    $("later").hidden = !s.laterOn;
+    $("kommun").value = s.kommun;
+    $("church").value = s.church;
+    $("chart").value = s.chart;
+    ["kommun", "church", "mun"].forEach(function (id) { $(id).disabled = !s.tax; });
+  }
+  function bind() {
+    each("input[data-key]", function (input) {
+      var key = input.dataset.key;
+      if (input.type === "range") {
+        input.addEventListener("input", function () { state[key] = parseFloat(input.value); syncInputs(); render(); });
+      } else if (input.type === "checkbox") {
+        input.addEventListener("change", function () { state[key] = input.checked; syncInputs(); render(); });
+      } else {
+        input.addEventListener("input", function () {
+          if (input.dataset.plain) input.value = input.value.replace(/\D/g, "");
+          else if (!input.dataset.dec) input.value = groupDigits(input.value);
+          var v = input.dataset.plain ? parseInt(input.value, 10) : parseAmount(input.value);
+          if (!Number.isFinite(v)) return;
+          state[key] = Math.max(0, v);
+          if (key === "mun") state.kommun = "";
+          if (key === "e65" || key === "L") syncChipsOnly();
+          render();
+        });
+        input.addEventListener("blur", function () { normalizeState(); syncInputs(); render(); });
+      }
+    });
+    each("input[data-years]", function (input) {
+      var key = input.dataset.years;
+      input.addEventListener("input", function () {
+        input.value = input.value.replace(/\D/g, "");
+        var v = parseInt(input.value, 10);
+        if (Number.isFinite(v) && v >= 1) { state[key] = Math.min(50, v); syncChipsOnly(); render(); }
+      });
+      input.addEventListener("blur", function () { syncInputs(); });
+    });
+    each("[data-chip]", function (b) {
+      b.addEventListener("click", function () { state[b.dataset.chip] = Number(b.dataset.val); normalizeState(); syncInputs(); render(); });
+    });
+    each("[data-seg]", function (b) {
+      b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); state[b.dataset.seg] = b.dataset.val; syncInputs(); render(); });
+    });
+    $("kommun").addEventListener("change", function () {
+      state.kommun = this.value;
+      if (this.value) state.mun = KOMMUNALSKATT_2026[this.value];
+      syncInputs(); render();
+    });
+    $("church").addEventListener("change", function () { state.church = this.value; render(); });
+    $("chart").addEventListener("change", function () { state.chart = this.value; render(); });
+    $("reset").addEventListener("click", function () {
+      var keep = { chart: state.chart, srcOpt: state.srcOpt, tblOpt: state.tblOpt };
+      for (var k in DEFAULTS) state[k] = DEFAULTS[k];
+      for (k in keep) state[k] = keep[k];
+      syncInputs(); render();
+    });
+    each("button.step", function (button) {
+      var key = button.dataset.step, dir = Number(button.dataset.dir);
+      var input = button.parentNode.querySelector("input");
+      var go = function () {
+        if (input.disabled) return;
+        var cur = Number(state[key]);
+        state[key] = stepValue(Number.isFinite(cur) ? cur : 0, Number(input.dataset.stepby), dir, Number(input.dataset.min), Number(input.dataset.max));
+        if (key === "mun") state.kommun = "";
+        normalizeState(); syncInputs(); render();
+      };
+      var timer, repeat;
+      var stop = function () { clearTimeout(timer); clearInterval(repeat); };
+      button.addEventListener("pointerdown", function (e) {
+        if (e.button !== 0) return;
+        e.preventDefault(); go();
+        timer = setTimeout(function () { repeat = setInterval(go, 90); }, 450);
+      });
+      ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { button.addEventListener(ev, stop); });
+      button.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+    });
+    var fileBase = function () { var s = eff(); return tr("inkomstpension-", "income-pension-") + (s.tblOpt === "b" ? s.bStart : s.aStart) + tr("-ar", "-y"); };
+    var cell = function (x, r) { var v = x.f(r); return x.plain ? String(v) : String(Math.round(v)); };
+    $("csv").addEventListener("click", function () {
+      var csv = [tblCols.map(function (x) { return x.l; }).join(";")].concat(tblRows.map(function (r) { return tblCols.map(function (x) { return cell(x, r); }).join(";"); })).join("\r\n");
+      download(fileBase() + ".csv", new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    });
+    $("xls").addEventListener("click", function () {
+      var html = '<html><head><meta charset="utf-8"></head><body><table><tr>' + tblCols.map(function (x) { return "<th>" + esc(x.l) + "</th>"; }).join("") + "</tr>" +
+        tblRows.map(function (r) { return "<tr>" + tblCols.map(function (x) { return "<td>" + esc(cell(x, r)) + "</td>"; }).join("") + "</tr>"; }).join("") + "</table></body></html>";
+      download(fileBase() + ".xls", new Blob([html], { type: "application/vnd.ms-excel;charset=utf-8" }));
+    });
+  }
+  function syncChipsOnly() { each("[data-chip]", function (b) { b.classList.toggle("active", Number(state[b.dataset.chip]) === Number(b.dataset.val)); }); }
+  function download(name, blob) {
+    var url = URL.createObjectURL(blob), a = document.createElement("a");
+    a.href = url; a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+  var DEFAULTS = {}; for (var dk in state) DEFAULTS[dk] = state[dk];
+
+  function applyStatic() {
+    document.documentElement.lang = lang;
+    document.title = tr("Inkomstpension tidigt eller sent?", "Income pension: early or late?");
+    $("meta-desc").setAttribute("content", tr("Jämför att ta ut inkomstpensionen tidigt med ett lägre belopp mot att vänta och få ett högre, efter skatt och för olika livslängder.",
+      "Compare taking the income pension early with a smaller amount against waiting for a larger one, after tax and for different life expectancies."));
+    $("eyebrow-main").textContent = tr("Pensionslyft · Kalkylatorer", "Pensionslyft · Calculators");
+    $("h1").textContent = tr("Inkomstpension tidigt eller sent?", "Income pension: early or late?");
+    $("intro").textContent = tr(
+      "Jämför att ta ut inkomstpensionen tidigt med ett lägre belopp mot att vänta och få ett högre, medan du lever på ditt sparande och din tjänstepension under tiden. Du ser vid vilken ålder det lönar sig att vänta, efter skatt och med avkastning, och hur svaret beror på hur länge du lever. Allt i dagens penningvärde. Allt räknas i din webbläsare, och inget skickas någonstans.",
+      "Compare taking your income pension early with a smaller amount against waiting for a larger one, living on your savings and occupational pension in the meantime. You see from what age waiting pays off, after tax and with returns, and how the answer depends on how long you live. All in today's money. Everything is calculated in your browser, and nothing is sent anywhere.");
+    $("foot").innerHTML = tr(
+      "Beräkningen är en uppskattning och inte individuell rådgivning. Avkastningen är inte garanterad. Skatteregler enligt Skatteverket och Typfallsmodellen (Pensionsmyndigheten), kommunalskatter 2026 från SCB. Kontrollera dina belopp på minpension.se.",
+      "The calculation is an estimate and not individual advice. Returns are not guaranteed. Tax rules according to the Swedish Tax Agency (Skatteverket) and Typfallsmodellen (the Swedish Pensions Agency); 2026 municipal tax rates from Statistics Sweden (SCB). Check your amounts at minpension.se.");
+    each(".lang-btn", function (b) { b.classList.toggle("active", b.dataset.lang === lang); });
+  }
+  function setLang(l) {
+    lang = l;
+    try { localStorage.setItem("pension-lang", l); } catch (e) {}
+    applyStatic();
+    buildUI();
+  }
+  each(".lang-btn", function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
+  applyStatic();
+  buildUI();
+  var shown = 0;
+  new ResizeObserver(function () {
+    var w = $("plot1").clientWidth;
+    if (w !== shown && last) { shown = w; renderChart(); renderSources(); }
+  }).observe($("app"));
+})();
+</script>
+</body>
+</html>
