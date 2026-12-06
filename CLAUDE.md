@@ -658,6 +658,56 @@ colour is set in CSS, black), an empty left cell that keeps it centred, and the 
 commit both files; it stops if a replacement no longer matches or if "Pensionslyft" or an old colour is left. Not synced
 to pensionslyft.se.
 
+### Income Pension Timing.html — income pension early or late
+
+Standalone, same UI and SV/EN toggle as "Savings Account Comparison.html", hand-made SVG charts (`drawChart`: stacked
+bars + lines + vertical marks, no library). Compares two choices of income pension start (A early, B later; amounts per
+month before tax, typed by the user from minpension.se or worked out with Typfallsmodellen, see below) while the person
+lives on savings and occupational pension,
+year by year from the age they stop working (`R`) to 110, constant prices. The idea is the US "Social Security delay
+bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
+- `simulate(p, o)`: income pension (from `o.start`, changed by `ipReal` %/yr after it starts — the 1,6 % norm: 0 % =
+  real wages +1,6 %, −1,6 % = Typfallsmodellen's flat real wages), occupational payout and premium/other pensions are
+  taxed together (`taxYear` = a copy of Pensionskompassen's `pkTaxYear` / the planner's `pensionTax`, with `xAge` by
+  calendar year = birth year + age); the ISK covers the gap up to the after-tax spending goal (mid-year draw,
+  balance × √(1+r)), a surplus is saved there. ISK tax = (SLR + 1 pp) × 30 % on the year's average balance above the
+  tax-free level; the occupational capital earns ret − fee − SLR × 15 %
+- Occupational pension = capital + a payout plan per choice (`occStart`, `occYears`, 0 = lifelong; B can differ with
+  `occDiff`). Amount = capital at the start ÷ `annuityFactor`: certain for N years, lifelong weighted with the
+  survival curve. Lifelong ⇒ no balance is left after the start (pooled); a temporary payout's remaining balance counts
+- `np` (capital after tax) = ISK + remaining temporary occupational capital × (1 − kommunal + begravning) − cumulative
+  uncovered spending (so the choices stay comparable after the money runs out). Break-even (`be`) = first age ≥ B's
+  start with `np` B ≥ A; `beSimple` = cumulative income pension before tax, no returns. Return on waiting = IRR of B − A
+  income pension flows (before tax) and of what the income pension adds after tax (`ipNet` = ip − marginal tax).
+  `maxSpend` bisects the spending profile that is covered every year to the plan age. "Weighted by life expectancy" =
+  Σ P(dying in year X) × (np B − np A)(X)
+- Survival: Gompertz with Typfallsmodellen's Makeham slope 0,1071 (b = 9,34 years), modal age fitted to the input
+  remaining life expectancy at 65 (chips: women 22, men 20, all 21 — approximate SCB period values). Planner-specific
+- Quick check card = the book-style withdrawal-rate table: before tax, no returns, set aside = (start − R) × yearly
+  amount, rate = (spending − pension − other) ÷ (ISK + occupational capital − set aside)
+- Amount source (`state.src`, seg "Beloppen"): `typed` (default) or `tm` = Typfallsmodellen. Switching rebuilds the form
+  (`buildUI`; `#more` / `#ytable` keep their open state). `tm` inputs, as the Typfallsmodellen app: birth year and stop-work
+  age (shared `by`, `R`), `workStart` (23), `salary` (per month, 2025 money × `salBaseUplift`), `scheme` (own capital,
+  ITP 1, SAF-LO, AKAP-KR, PA16 Avd 1 — premium plans only), `married` (garantipension), `g` real wage growth (0 %), `fy`
+  real fund return after fees (1,7 %). Inflation is 0 (constant prices)
+- Engine: the block `// ═══ Typfallsmodellen engine` is Pensionskompassen_offline.html's `Typfallsmodellen-motor` block
+  copied unchanged (re-copy it when the planner's tables change; it also brings `RIKTALDER`/`riktalderOf`). Glue:
+  `tmIncome` / `tmPremium` / `tmOccupational` = `pkIncomePension` / `pkPremiePension` / `pkOccupational` with `ctx.retY` =
+  birth + `R` (rights stop at R, the payout starts at the choice's age X ≥ R); identical to Pensionskompassen when R = X
+  (checked, 0 kr over 90 cases). `tmUnderlag` + `gpAmount` + `iptAmount` = Retirement_Planner's `underlagSeries` /
+  `gpAmount` / `iptAmount` (paid from max(X, riktålder), 40 residence years, IPT years = R − workStart + 1).
+  `tmParts(t, X)` (cached) returns the four yearly series; in `tm` mode `aStart` ≥ riktålder − 3
+- Parts in the comparison (`incIP`/`incPP`/`incGP`/`incIPT`, default all): ticked parts are summed into each choice's
+  `series` (simulate's `ip`); unticked parts are paid in both choices from `exFrom` (`exMode` `both`, into `otherSeries`)
+  or left out (`out`). `aAmt` / `bAmt` (shown read-only) = the series at the start age. With a scheme the occupational
+  capital at R is `tmOccupational` (read-only). `ipReal` is not used in `tm` mode (the engine indexes with g − 1,6 %).
+  Labels follow the mode: `lblIp` ("Inkomstpension", one part's name or "Jämförd pension") and `lblOther`
+- Not modelled: bostadstillägg, partial withdrawal, work after `R`, PGB, residence years < 40; garantipension and
+  inkomstpensionstillägg only in `tm` mode
+- Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
+  replace both), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
+  levels in `gpAmount` / `iptAmount`. Not synced to pensionslyft.se
+
 ## Source of truth for formulas
 
 **Typfallsmodellen (`reference/Typfallsmodellen_v4.8.xlsb` + its VBA) is the first source to consult and to implement in Retirement_Planner.html** — pension rules, contributions, tax and rounding follow the workbook exactly; a planner-specific approximation is only acceptable where the workbook has no equivalent, and must be documented as such. Explanatory UI text may round or simplify (e.g. "up to 8,07 IBB"), the calculation must not.
