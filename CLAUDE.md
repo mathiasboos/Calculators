@@ -662,7 +662,8 @@ to pensionslyft.se.
 
 Standalone, same UI and SV/EN toggle as "Savings Account Comparison.html", hand-made SVG charts (`drawChart`: stacked
 bars + lines + vertical marks, no library). Compares two choices of income pension start (A early, B later; amounts per
-month before tax, typed by the user from minpension.se) while the person lives on savings and occupational pension,
+month before tax, typed by the user from minpension.se or worked out with Typfallsmodellen, see below) while the person
+lives on savings and occupational pension,
 year by year from the age they stop working (`R`) to 110, constant prices. The idea is the US "Social Security delay
 bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
 - `simulate(p, o)`: income pension (from `o.start`, changed by `ipReal` %/yr after it starts — the 1,6 % norm: 0 % =
@@ -684,9 +685,28 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
   remaining life expectancy at 65 (chips: women 22, men 20, all 21 — approximate SCB period values). Planner-specific
 - Quick check card = the book-style withdrawal-rate table: before tax, no returns, set aside = (start − R) × yearly
   amount, rate = (spending − pension − other) ÷ (ISK + occupational capital − set aside)
-- Not modelled: garantipension, inkomstpensionstillägg, bostadstillägg, partial withdrawal, work after `R`
+- Amount source (`state.src`, seg "Beloppen"): `typed` (default) or `tm` = Typfallsmodellen. Switching rebuilds the form
+  (`buildUI`; `#more` / `#ytable` keep their open state). `tm` inputs, as the Typfallsmodellen app: birth year and stop-work
+  age (shared `by`, `R`), `workStart` (23), `salary` (per month, 2025 money × `salBaseUplift`), `scheme` (own capital,
+  ITP 1, SAF-LO, AKAP-KR, PA16 Avd 1 — premium plans only), `married` (garantipension), `g` real wage growth (0 %), `fy`
+  real fund return after fees (1,7 %). Inflation is 0 (constant prices)
+- Engine: the block `// ═══ Typfallsmodellen engine` is Pensionskompassen_offline.html's `Typfallsmodellen-motor` block
+  copied unchanged (re-copy it when the planner's tables change; it also brings `RIKTALDER`/`riktalderOf`). Glue:
+  `tmIncome` / `tmPremium` / `tmOccupational` = `pkIncomePension` / `pkPremiePension` / `pkOccupational` with `ctx.retY` =
+  birth + `R` (rights stop at R, the payout starts at the choice's age X ≥ R); identical to Pensionskompassen when R = X
+  (checked, 0 kr over 90 cases). `tmUnderlag` + `gpAmount` + `iptAmount` = Retirement_Planner's `underlagSeries` /
+  `gpAmount` / `iptAmount` (paid from max(X, riktålder), 40 residence years, IPT years = R − workStart + 1).
+  `tmParts(t, X)` (cached) returns the four yearly series; in `tm` mode `aStart` ≥ riktålder − 3
+- Parts in the comparison (`incIP`/`incPP`/`incGP`/`incIPT`, default all): ticked parts are summed into each choice's
+  `series` (simulate's `ip`); unticked parts are paid in both choices from `exFrom` (`exMode` `both`, into `otherSeries`)
+  or left out (`out`). `aAmt` / `bAmt` (shown read-only) = the series at the start age. With a scheme the occupational
+  capital at R is `tmOccupational` (read-only). `ipReal` is not used in `tm` mode (the engine indexes with g − 1,6 %).
+  Labels follow the mode: `lblIp` ("Inkomstpension", one part's name or "Jämförd pension") and `lblOther`
+- Not modelled: bostadstillägg, partial withdrawal, work after `R`, PGB, residence years < 40; garantipension and
+  inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
-  replace both), `xAge`, `RIKTALDER`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values. Not synced to pensionslyft.se
+  replace both), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
+  levels in `gpAmount` / `iptAmount`. Not synced to pensionslyft.se
 
 ## Source of truth for formulas
 
