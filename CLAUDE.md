@@ -670,8 +670,9 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
   real wages +1,6 %, −1,6 % = Typfallsmodellen's flat real wages), occupational payout and premium/other pensions are
   taxed together (`taxYear` = a copy of Pensionskompassen's `pkTaxYear` / the planner's `pensionTax`, with `xAge` by
   calendar year = birth year + age); the ISK covers the gap up to the after-tax spending goal (mid-year draw,
-  balance × √(1+r)), a surplus is saved there. ISK tax = (SLR + 1 pp) × 30 % on the year's average balance above the
-  tax-free level; the occupational capital earns ret − fee − SLR × 15 %
+  balance × √(1+r)), a surplus is saved there. ISK tax = (SLR + 1 pp, at least 1,25 %: `slrIsk`) × 30 % on the year's
+  average balance above the tax-free level; the occupational capital earns ret − fee − SLR × 15 % (SLR at least 0,5 %:
+  `slrPension`; both floors as VBA `avkskatt`)
 - Occupational pension = capital + a payout plan per choice (`occStart`, `occYears`, 0 = lifelong; B can differ with
   `occDiff`). Amount = capital at the start ÷ `annuityFactor`: certain for N years, lifelong weighted with the
   survival curve. Lifelong ⇒ no balance is left after the start (pooled); a temporary payout's remaining balance counts

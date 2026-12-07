@@ -1155,7 +1155,11 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   // surplus is saved there. Savings are drawn mid-year: balance × √(1+r) is available, the rest grows another
   // half-year. ISK tax = (SLR + 1 pp) × 30 % on the year's average balance above the tax-free level; the occupational
   // capital pays avkastningsskatt SLR × 15 % (in its rate).
-  function occRate(p) { return (p.ret - p.fee) / 100 - p.slr * 0.15 / 100; }
+  // Statutory floors on the government borrowing rate (VBA avkskatt): pension capital at least 0,5 % (from 2017),
+  // ISK / kapitalförsäkring at least 1,25 % (SLR + 1 pp, SLR floored at 0,25 %)
+  function slrPension(slr) { return Math.max(slr, 0.5); }
+  function slrIsk(slr) { return Math.max(slr + 1, 1.25); }
+  function occRate(p) { return (p.ret - p.fee) / 100 - slrPension(p.slr) * 0.15 / 100; }
   function annuityFactor(p, age, years, r) {      // payment at the start of each year
     var v = 1 / (1 + r), f = 0, t;
     if (years > 0) { for (t = 0; t < years; t++) f += Math.pow(v, t); return f; }
@@ -1171,7 +1175,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   function simulate(p, o, toAge) {
     var rows = [], isk = p.isk, cumUnc = 0, cumTax = 0, cumIp = 0, cumNetIp = 0, cumNet = 0;
     var r = (p.ret - p.fee) / 100, h = Math.sqrt(1 + r);
-    var ytK = (p.slr + 1) * 0.30 / 100;
+    var ytK = slrIsk(p.slr) * 0.30 / 100;
     var tcap = p.tax ? (p.mun + p.church) / 100 : 0;
     var g = p.ipReal / 100;
     var plan = occPlan(p, o), occBal = p.occ;
@@ -1584,8 +1588,10 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     };
     $("occ-hint").textContent = (s.occDiff ? tr("Val A: ", "Choice A: ") : "") + occTxt(p.A, c.A);
     $("bocc-hint").textContent = occTxt(p.B, c.B);
-    $("slr-hint").textContent = tr("Skatten på ISK blir " + formatPercent((s.slr + 1) * 0.3, 3) + " av kapitalet över den skattefria nivån, avkastningsskatten på tjänstepension " + formatPercent(s.slr * 0.15, 3) + " per år.",
-      "The ISK tax is " + formatPercent((s.slr + 1) * 0.3, 3) + " of the capital above the tax-free level, the yield tax on occupational pension " + formatPercent(s.slr * 0.15, 3) + " a year.");
+    $("slr-hint").textContent = tr("Skatten på ISK blir " + formatPercent(slrIsk(s.slr) * 0.3, 3) + " av kapitalet över den skattefria nivån, avkastningsskatten på tjänstepension " + formatPercent(slrPension(s.slr) * 0.15, 3) + " per år." +
+      (s.slr < 0.5 ? " Räntan räknas som lägst " + (s.slr < 0.25 ? "1,25 % för ISK och " : "") + "0,5 % för pensionen." : ""),
+      "The ISK tax is " + formatPercent(slrIsk(s.slr) * 0.3, 3) + " of the capital above the tax-free level, the yield tax on occupational pension " + formatPercent(slrPension(s.slr) * 0.15, 3) + " a year." +
+      (s.slr < 0.5 ? " The rate counts as at least " + (s.slr < 0.25 ? "1.25% for the ISK and " : "") + "0.5% for the pension." : ""));
     $("later-hint").textContent = tr("Det blir " + formatSek(s.spend * s.laterPct / 100) + " per år från " + s.laterAge + " år.", "That is " + formatSek(s.spend * s.laterPct / 100) + " a year from age " + s.laterAge + ".");
     renderTm(s);
     var cl = chartList();
@@ -1957,7 +1963,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<p>Varje år från att du slutar arbeta jämförs två val: inkomstpensionen från en tidig ålder med ett lägre belopp (A) eller från en senare ålder med ett högre belopp (B). Allt annat är lika: samma utgifter, samma sparande, samma tjänstepension och premiepension (om du inte väljer en annan tjänstepensionsutbetalning i val B).</p>" +
       "<h3>Pengarna</h3><ul><li>Pensionerna beskattas tillsammans. Det som fattas upp till dina utgifter tas ur sparandet (ISK), skattefritt. Blir det över sparas det på ISK.</li>" +
       "<li>Tjänstepensionen betalas ut från den ålder och under den tid du väljer. Beloppet räknas fram ur kapitalet med samma avkastning; livsvarigt med hänsyn till livslängden, så som ett försäkringsbolag gör. Försäkringsbolagets eget belopp kan skilja sig.</li>" +
-      "<li>Uttag ur sparandet görs mitt i året. Sparandet växer med avkastningen minus avgift; ISK-skatten är (statslåneräntan + 1 procentenhet) × 30 % av årets genomsnittliga kapital över den skattefria nivån. Tjänstepensionen betalar avkastningsskatt (statslåneräntan × 15 %).</li>" +
+      "<li>Uttag ur sparandet görs mitt i året. Sparandet växer med avkastningen minus avgift; ISK-skatten är (statslåneräntan + 1 procentenhet, lägst 1,25 %) × 30 % av årets genomsnittliga kapital över den skattefria nivån. Tjänstepensionen betalar avkastningsskatt (statslåneräntan, lägst 0,5 %, × 15 %).</li>" +
       "<li>Tar sparandet slut räknas det som inte kan täckas som ett minus i kapitalet, så att valen går att jämföra även då.</li></ul>" +
       "<h3>Skatten</h3><p>Som i Typfallsmodellen (Pensionsmyndigheten): grundavdrag efter ålder (förhöjt grundavdrag från riktåldern + 1, enligt de övergångsregler som gäller), kommunalskatt och begravningsavgift på den beskattningsbara inkomsten, statlig skatt över skiktgränsen 643 000 kr och public service-avgift. Inget jobbskatteavdrag. 2026 års regler gäller alla år, eftersom allt är i dagens penningvärde. Det förhöjda grundavdraget gör att samma pension beskattas lägre när du blivit äldre – därför kan det löna sig att leva på skattefritt sparande de första åren och ta den skattepliktiga pensionen senare.</p>" +
       "<h3>Brytpunkt och avkastning på att vänta</h3><ul><li><b>Brytpunkt efter skatt</b>: den första åldern då val B har lika mycket eller mer kapital kvar än val A, med skatt och avkastning.</li>" +
@@ -1971,7 +1977,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<p>For every year from when you stop working it compares two choices: the income pension from an early age with a smaller amount (A) or from a later age with a larger amount (B). Everything else is the same: the same spending, savings, occupational pension and premium pension (unless you choose a different occupational payout in choice B).</p>" +
       "<h3>The money</h3><ul><li>The pensions are taxed together. What is missing up to your spending is taken from savings (ISK), tax-free. A surplus is saved on the ISK.</li>" +
       "<li>The occupational pension is paid from the age and for the period you choose. The amount is worked out from the capital with the same return; lifelong payouts allow for life expectancy, as an insurer does. The insurer's own amount may differ.</li>" +
-      "<li>Withdrawals from savings are made mid-year. Savings grow with the return less the fee; the ISK tax is (the government borrowing rate + 1 percentage point) × 30% of the year's average capital above the tax-free level. The occupational pension pays yield tax (borrowing rate × 15%).</li>" +
+      "<li>Withdrawals from savings are made mid-year. Savings grow with the return less the fee; the ISK tax is (the government borrowing rate + 1 percentage point, at least 1.25%) × 30% of the year's average capital above the tax-free level. The occupational pension pays yield tax (the borrowing rate, at least 0.5%, × 15%).</li>" +
       "<li>If the savings run out, what cannot be covered counts as a minus in the capital, so the choices can still be compared.</li></ul>" +
       "<h3>The tax</h3><p>As in Typfallsmodellen (the Swedish Pensions Agency's model): basic allowance by age (higher basic allowance from the target retirement age + 1, under the transition rules), municipal tax and burial fee on the taxable income, state tax above the SEK 643,000 threshold and the public service fee. No earned income tax credit. The 2026 rules apply to every year, since everything is in today's money. The higher basic allowance taxes the same pension less once you are older – which is why living on tax-free savings in the first years and taking the taxable pension later can pay off.</p>" +
       "<h3>Break-even and the return on waiting</h3><ul><li><b>Break-even after tax</b>: the first age at which choice B has as much capital left as choice A, or more, with tax and returns.</li>" +
