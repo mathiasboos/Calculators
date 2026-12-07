@@ -506,7 +506,8 @@ Both Swedish yield taxes are built on the statslåneränta. `SLR_DEFAULT` = 2,5 
 forward assumption, the `Case Else` in `avkskatt` and the fallback inside `occTax`), editable as `#slr` on the
 Parameters tab, and the two rate fields below it are **read-only displays** derived from it:
 `ytKDefault()` = (SLR + 1 pp) × 30 % = 1,05 % (ISK/KF) and `ytPDefault()` = SLR × 15 % = 0,375 % (pension
-insurance), both written by `refreshYieldTaxes()` from `recalc`. New accounts take their `yt` from these;
+insurance), both written by `refreshYieldTaxes()` from `recalc`. Both carry the statutory floors of VBA `avkskatt`
+(ISK/KF rate at least 1,25 %, pension at least 0,5 %), which only bite when `#slr` is set below 0,5 %. New accounts take their `yt` from these;
 the engine still reads each account's own `a.yt`, which Details can override. `#ytP`/`#ytK` are in
 `_SAVE_SKIP` so a restored plan recomputes them from the saved SLR. The old `params.ytP` / `params.ytK`
 were collected and read by nothing and are gone. `occTax` is a workbook formula and is NOT driven by `#slr`.

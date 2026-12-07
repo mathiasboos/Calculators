@@ -3586,8 +3586,9 @@ const START_YEAR = 2026;
 // yt, so an account can be overridden. Verify every December.
 const SLR_DEFAULT = 0.025;
 function slrNow(){ var v = getParam('slr'); return (isFinite(v) && v >= 0) ? v / 100 : SLR_DEFAULT; }
-function ytKDefault(){ return (slrNow() + 0.01) * 0.30; }   // ISK / kapitalförsäkring: (SLR + 1 pp) × 30 %
-function ytPDefault(){ return slrNow() * 0.15; }            // Pension insurance: SLR × 15 %
+// Statutory floors as VBA avkskatt (and occTax): ISK / KF at least 1,25 %, pension at least 0,5 % (from 2017)
+function ytKDefault(){ return Math.max(slrNow() + 0.01, 0.0125) * 0.30; }   // ISK / kapitalförsäkring: (SLR + 1 pp) × 30 %
+function ytPDefault(){ return Math.max(slrNow(), 0.005) * 0.15; }          // Pension insurance: SLR × 15 %
 // Fribelopp for ISK + kapitalförsäkring, per person, shared across the accounts (2026 level).
 // Used both by the Income tab and by the projection's schablonskatt. Verify every December.
 const ISK_FRI = 300000;
