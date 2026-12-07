@@ -26,6 +26,7 @@ on:
       - "Replacement rate goal calculator.html"
       - "Pensionskompassen_offline.html"
       - "Savings Account Comparison.html"
+      - "Income Pension Timing.html"
   workflow_dispatch:
 
 permissions: {}

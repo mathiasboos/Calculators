@@ -506,7 +506,8 @@ Both Swedish yield taxes are built on the statslåneränta. `SLR_DEFAULT` = 2,5 
 forward assumption, the `Case Else` in `avkskatt` and the fallback inside `occTax`), editable as `#slr` on the
 Parameters tab, and the two rate fields below it are **read-only displays** derived from it:
 `ytKDefault()` = (SLR + 1 pp) × 30 % = 1,05 % (ISK/KF) and `ytPDefault()` = SLR × 15 % = 0,375 % (pension
-insurance), both written by `refreshYieldTaxes()` from `recalc`. New accounts take their `yt` from these;
+insurance), both written by `refreshYieldTaxes()` from `recalc`. Both carry the statutory floors of VBA `avkskatt`
+(ISK/KF rate at least 1,25 %, pension at least 0,5 %), which only bite when `#slr` is set below 0,5 %. New accounts take their `yt` from these;
 the engine still reads each account's own `a.yt`, which Details can override. `#ytP`/`#ytK` are in
 `_SAVE_SKIP` so a restored plan recomputes them from the saved SLR. The old `params.ytP` / `params.ytK`
 were collected and read by nothing and are gone. `occTax` is a workbook formula and is NOT driven by `#slr`.
@@ -670,8 +671,9 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
   real wages +1,6 %, −1,6 % = Typfallsmodellen's flat real wages), occupational payout and premium/other pensions are
   taxed together (`taxYear` = a copy of Pensionskompassen's `pkTaxYear` / the planner's `pensionTax`, with `xAge` by
   calendar year = birth year + age); the ISK covers the gap up to the after-tax spending goal (mid-year draw,
-  balance × √(1+r)), a surplus is saved there. ISK tax = (SLR + 1 pp) × 30 % on the year's average balance above the
-  tax-free level; the occupational capital earns ret − fee − SLR × 15 %
+  balance × √(1+r)), a surplus is saved there. ISK tax = (SLR + 1 pp, at least 1,25 %: `slrIsk`) × 30 % on the year's
+  average balance above the tax-free level; the occupational capital earns ret − fee − SLR × 15 % (SLR at least 0,5 %:
+  `slrPension`; both floors as VBA `avkskatt`)
 - Occupational pension = capital + a payout plan per choice (`occStart`, `occYears`, 0 = lifelong; B can differ with
   `occDiff`). Amount = capital at the start ÷ `annuityFactor`: certain for N years, lifelong weighted with the
   survival curve. Lifelong ⇒ no balance is left after the start (pooled); a temporary payout's remaining balance counts
@@ -706,7 +708,9 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
   inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
   replace both), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
-  levels in `gpAmount` / `iptAmount`. Not synced to pensionslyft.se
+  levels in `gpAmount` / `iptAmount`.
+- On pensionslyft.se as "Inkomstpension tidigt eller sent?" (`/inkomstpension-tidigt-eller-sent`, `/en/income-pension-timing`,
+  slug `inkomstpension` in Pensionslyft's `scripts/lib/apps.mjs`); a change on `main` is picked up by `apps.yml` (see Publishing below)
 
 ## Source of truth for formulas
 
@@ -733,7 +737,7 @@ dispatch `pensionsplaneraren.yml` in Pensionslyft by hand and watch it finish.
 `.github/workflows/notify-pensionslyft-apps.yml` does the same for `Pensionskompassen_offline.html`: a push to `main` that
 changes it dispatches `apps.yml` ("Kalkylatorer", the hourly sync of the calculators the site shows straight from this
 repo) in Pensionslyft, with the same secret. Its `paths` mirror `scripts/lib/apps.mjs` in Pensionslyft (Pensionskompassen,
-Savings Account Comparison and the other calculators the site shows); a calculator added there must be added to `paths` too. Without the secret, dispatch `apps.yml` by hand after a merge.
+Savings Account Comparison, Income Pension Timing and the other calculators the site shows); a calculator added there must be added to `paths` too. Without the secret, dispatch `apps.yml` by hand after a merge.
 
 ## Git workflow
 
