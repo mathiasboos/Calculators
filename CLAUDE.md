@@ -708,7 +708,9 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
   inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
   replace both), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
-  levels in `gpAmount` / `iptAmount`. Not synced to pensionslyft.se
+  levels in `gpAmount` / `iptAmount`.
+- On pensionslyft.se as "Inkomstpension tidigt eller sent?" (`/inkomstpension-tidigt-eller-sent`, `/en/income-pension-timing`,
+  slug `inkomstpension` in Pensionslyft's `scripts/lib/apps.mjs`); a change on `main` is picked up by `apps.yml` (see Publishing below)
 
 ## Source of truth for formulas
 
@@ -735,7 +737,7 @@ dispatch `pensionsplaneraren.yml` in Pensionslyft by hand and watch it finish.
 `.github/workflows/notify-pensionslyft-apps.yml` does the same for `Pensionskompassen_offline.html`: a push to `main` that
 changes it dispatches `apps.yml` ("Kalkylatorer", the hourly sync of the calculators the site shows straight from this
 repo) in Pensionslyft, with the same secret. Its `paths` mirror `scripts/lib/apps.mjs` in Pensionslyft (Pensionskompassen,
-Savings Account Comparison and the other calculators the site shows); a calculator added there must be added to `paths` too. Without the secret, dispatch `apps.yml` by hand after a merge.
+Savings Account Comparison, Income Pension Timing and the other calculators the site shows); a calculator added there must be added to `paths` too. Without the secret, dispatch `apps.yml` by hand after a merge.
 
 ## Git workflow
 
