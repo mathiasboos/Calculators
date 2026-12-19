@@ -47,6 +47,8 @@ COLOURS = [
     ('color: "#a18142"', 'color: "#48b866"'),
     ('color: "#5fb7ae"', 'color: "#4885c5"'),
     ('color: "#a8503a"', 'color: "#ff5b30"'),
+    # salary exchange (Löneväxling tab): black, apart from the four greens/blue/red of the saving forms
+    ('var LV_COLOR = "#6b4c9a"', 'var LV_COLOR = "#000000"'),
     # capital invested / goal line, chart grid and cursor
     ("#8a94a0", "#7f7f7f"),
     ('"#e7e5e0"', '"#dfdfdf"'),
@@ -98,7 +100,7 @@ def main() -> int:
         print(f"Pensionslyft still named {len(left)} time(s)", file=sys.stderr)
         return 1
     old_hex = {"#0c2a49", "#0f2034", "#22507b", "#545f6c", "#5fb7ae", "#a18142", "#a8503a", "#d9d6cf",
-               "#e7e5e0", "#ece0ca", "#f0c75e", "#f5f4f1", "#fbf9f4", "#8a94a0"}
+               "#e7e5e0", "#ece0ca", "#f0c75e", "#f5f4f1", "#fbf9f4", "#8a94a0", "#6b4c9a"}
     stale = sorted(h for h in old_hex if h in text.lower())
     if stale:
         print(f"old colours left: {stale}", file=sys.stderr)

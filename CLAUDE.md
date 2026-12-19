@@ -645,12 +645,33 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2024 = 1,96 %, 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
   (150 000 kr in 2025, 300 000 kr in 2026 and 2027); add the next year to `RULES` (year buttons follow)
+- Third page tab "Löneväxling" (`state.page` "lv", hash `#lonevaxling`, `#lvpage`, `buildLvPage` / `renderLv` / `renderLvNote`):
+  salary exchange into a pension insurance vs saving the same money after income tax on ISK / KF (/ fondkonto / depå, chips
+  `data-lvform` → `state.lvForms`), the owner's Löneväxling.xlsx ("Lvxl vs ISK 300tkr") made interactive. `lvCalc()`:
+  - premium = exchanged gross X × (1 + `lvUplift`), default `LV_UPLIFT` = 1,3142 / 1,2426 − 1 = 5,762 % (arbetsgivaravgift
+    `AG_PCT` vs särskild löneskatt `SLP_PCT`, as Salary_Exchange.html)
+  - the alternative saves the net salary given up: X − X × kommunalskatt − 20 % × the part of [S − X, S] above the brytpunkt
+    (`bp` / `bpOld` per year ÷ 12, age group `lvAge` = fyllt `oldAge` vid årets ingång: 66 in 2025–26, 67 in 2027). Grundavdrag
+    and jobbskatteavdrag are taken as flat (true under the age limit above ~40 000 kr/month); for the older group the tapering
+    förhöjt grundavdrag below the brytpunkt is only mentioned. Salary and limits are held at the start year's level
+  - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv`, yield tax at year end = value on 1 January × 15 % ×
+    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg` (= `RULES[y].slrAvg`), later years `slrMean`
+  - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
+  - value after tax = value × (1 − payout tax), payout taxes `lvPay`: municipal only and/or municipal + 20 % (Excel: × 0,7)
+  - break-even (`lvBreak`): every sign change of (salary exchange − form) over `MAX_YEARS`, interpolated for the chart's
+    vertical marks (`draw` takes `p.ids`, `p.marks`, dashed series `dashed`) and reported with the capital after tax
+  - output: verdict, tiles, a "Per månad" flow (gross → net → premium, warning when S − X < avgiftstak 8,07 IBB/12 with the
+    lost pension right ≈ 18,5 % × 93 % of the salary below it, not modelled), chart (value / difference vs the first form),
+    break-even table, horizon table, year table with CSV/Excel (`lvCols`), note
+  Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
+  942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
+  2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`
 
 ### Savings Account Comparison SEB.html — generated, never edited by hand
 
 The same calculator in SEB's colours (palette "SEB 2025" from SEB_colors_2026.pptx: dark green #005D35 primary, series
 ISK #005D35 / KF #48B866 / fondkonto #4885C5 / depå #FF5B30, gold #FBC111 highlight, beige #D3C5A6, SEB greys; muted text
-#616161 instead of #7F7F7F for 4.5:1 contrast; font "SEB SansSerif" first, falls back to Inter/system) and with no
+#616161 instead of #7F7F7F for 4.5:1 contrast; salary exchange line black; font "SEB SansSerif" first, falls back to Inter/system) and with no
 Pensionslyft name or link (eyebrow "Kalkylatorer"). The header is SEB's own top bar, swapped in by the script: white, SEB's logotype
 centred (`.seb-logo`: `tools/assets/seb-logo-mask.png`, from the owner's white logo file, embedded as a base64 CSS mask so the
 colour is set in CSS, black), an empty left cell that keeps it centred, and the OTHER language as a text link right
