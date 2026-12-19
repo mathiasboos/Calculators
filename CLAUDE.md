@@ -698,6 +698,12 @@ and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; ot
   two payout taxes; cell = difference after tax at the horizon vs the better of ISK/KF + the break-even against it. The
   user's cell is outlined (`.me`); clicking a cell sets `lvPay`. Replaced a salary × horizon table, whose rows were almost all
   identical (the salary only matters through the band above the brytpunkt). Stacked layout ≤ 519 px
+- "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`): the owner asked why ISK and KF looked the same. They ARE simulated
+  with different bases (ISK quarterly values + deposits / 4, KF 1 Jan + H1 premiums + ½ H2), but with monthly saving the two
+  effects pull in opposite directions (deposits count ~62,5 % on ISK vs 75 % in KF; the year's growth counts on ISK, only the
+  year after in KF), and below the 300 000 kr level neither pays tax. Defaults: year-1 base 7 237 vs 8 572 kr, first tax year
+  16 vs 17, total tax after 20 y 3 791 vs 3 419 kr. The card shows the base in the last year and the total tax per horizon plus
+  those sentences with live numbers; the year table has both bases
 - CSV/Excel of the year table (`lonevaxling-isk-kf-<year>-<n>ar.csv`)
 - Not on pensionslyft.se yet: adding it needs `scripts/lib/apps.mjs` in Pensionslyft and the `paths` of
   `notify-pensionslyft-apps.yml`. Verify every December: the same items as the Löneväxling tab (`RULES` incl. `slrAvg`

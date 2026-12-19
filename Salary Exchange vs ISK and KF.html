@@ -61,7 +61,7 @@ input[type=range] { width: 100%; accent-color: var(--primary); height: 28px; mar
 .verdict b { font-weight: 600; }
 .verdict-sub { font-size: 0.8125rem; color: var(--muted-fg); margin: 6px 0 0; }
 .col { display: grid; gap: 24px; min-width: 0; align-content: start; grid-template-columns: minmax(0, 1fr); }
-.chart h2, .table h2, .horizon h2, .be h2 { font-size: 1.25rem; margin: 0; letter-spacing: -0.022em; font-weight: 600; }
+.chart h2, .table h2, .horizon h2, .be h2, .ik h2 { font-size: 1.25rem; margin: 0; letter-spacing: -0.022em; font-weight: 600; }
 .chart .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
 .chart .head .sel { width: 100%; max-width: 16rem; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--muted-fg); }
@@ -91,7 +91,7 @@ th:first-child, td:first-child { text-align: left; }
 td.best { font-weight: 700; background: rgba(240, 199, 94, 0.28); }
 tr.cur td { background: rgba(236, 224, 202, 0.45); }
 tr.cur td.best { background: rgba(240, 199, 94, 0.5); }
-.horizon .scroll, .be .scroll, .mx .scroll { max-height: none; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.horizon .scroll, .be .scroll, .mx .scroll, .ik .scroll { max-height: none; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; }
 .horizon tbody tr { cursor: pointer; }
 .horizon tbody tr:hover td { background: var(--muted); }
 [hidden] { display: none !important; }
@@ -147,7 +147,13 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   .lvwhy td:first-child { grid-column: 1 / -1; padding-bottom: 0; }
   .lvwhy td:not(:first-child), .lvwhy tr.sum td:not(:first-child) { border-top: 0; }
 }
-/* "Does it pay at your salary?" — salary × horizon */
+.ik ul { margin: 12px 0 0; padding-left: 20px; font-size: 0.8125rem; }
+.ik li { margin: 0 0 6px; }
+.ik li:last-child { margin: 0; }
+.ik thead th { white-space: normal; vertical-align: bottom; }
+.ik td .n { display: block; color: var(--muted-fg); font-size: 0.6875rem; }
+@media (max-width: 519px) { .ik th, .ik td { padding: 6px 6px; } .ik th:first-child, .ik td:first-child { padding-left: 10px; } }
+/* "Tax now or tax later?" */
 .mx h2 { font-size: 1.25rem; margin: 0; letter-spacing: -0.022em; font-weight: 600; }
 .mx th, .mx td { text-align: right; white-space: normal; vertical-align: top; }
 .mx th:first-child, .mx td:first-child { text-align: left; }
@@ -499,6 +505,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         '<div class="stats" id="stats"></div>' +
         '<section class="card lvflow" id="flow"></section>' +
         '<section class="card be lvwhy" id="why"></section>' +
+        '<section class="card ik" id="ik"></section>' +
         '<section class="card chart"><div class="head"><h2 id="chart-title"></h2>' +
           '<div class="sel"><label for="chart" class="lab" style="display:block;font-size:.875rem;font-weight:500;margin-bottom:6px">' + tr("Välj diagram", "Choose chart") + '</label><select id="chart">' +
           '<option value="net">' + tr("Värde efter inkomstskatt och avkastningsskatt", "Value after income tax and yield tax") + "</option>" +
@@ -714,6 +721,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         '<p class="mine">' + esc(txt) + "</p>";
     }
 
+    renderIk(c);
     renderMatrix(c);
 
     // break-even table
@@ -763,7 +771,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       { label: tr("Pensionsförsäkringens värde", "Pension insurance value"), value: function (j) { return c.lv[j].closing; } },
       { label: tr("Löneväxling, efter skatt ", "Salary exchange, after tax ") + pc(v0.rate), value: function (j) { return lvNetAt(c, v0, j); } },
       { label: tr("Avstått netto, totalt", "Net given up, total"), value: function (j) { return c.alt.isk[j].cumDep; } }
-    ].concat(F.map(function (f) { return { label: f.name + tr(", skatt", ", tax"), value: function (j) { return c.alt[f.key][j].tax; } }; }))
+    ].concat(F.map(function (f) { return { label: f.name + tr(", kapitalunderlag", ", capital base"), value: function (j) { return c.alt[f.key][j].base; } }; }))
+     .concat(F.map(function (f) { return { label: f.name + tr(", skatt", ", tax"), value: function (j) { return c.alt[f.key][j].tax; } }; }))
      .concat(F.map(function (f) { return { label: f.name + tr(", efter skatt", ", after tax"), value: function (j) { return c.alt[f.key][j].net; } }; }))
      .concat(F.map(function (f) { return { label: tr("Skillnad löneväxling − ", "Difference salary exchange − ") + f.name, value: function (j) { return lvNetAt(c, v0, j) - c.alt[f.key][j].net; } }; }));
     tblRows = idx;
@@ -800,6 +809,51 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     shown = $("plot").clientWidth;
     draw(last);
     renderNote();
+  }
+
+  // ISK vs KF: the same tax rate on different capital bases (simulate). Per horizon the year's base and the total tax, plus
+  // what the rules mean for the user's saving: monthly deposits count ~62,5 % on the ISK and ~75 % in KF, the year's
+  // growth counts on the ISK (quarterly values) but only the year after in KF, and nothing is taxed below the tax-free level.
+  function renderIk(c) {
+    var s = state, n = s.years, i = n - 1, I = c.alt.isk, K = c.alt.kf;
+    if (c.X <= 0 || c.net <= 0) { $("ik").hidden = true; return; }
+    $("ik").hidden = false;
+    var hs = HORIZONS.slice();
+    if (hs.indexOf(n) < 0) { hs.push(n); hs.sort(function (a, b) { return a - b; }); }
+    var firstTax = function (rows) { for (var j = 0; j < rows.length; j++) if (rows[j].tax >= 1) return j + 1; return 0; };
+    var fI = firstTax(I), fK = firstTax(K), fr = friFor(s, s.taxYear);
+    var lowTd = function (a, b) { return Math.abs(a - b) < 0.5 ? "" : a < b ? "best" : ""; };
+    var head = [tr("Horisont", "Horizon"), tr("Underlag ISK", "Base ISK"), tr("Underlag KF", "Base KF"), tr("Skatt totalt ISK", "Total tax ISK"), tr("Skatt totalt KF", "Total tax KF")];
+    var rows = hs.map(function (h) {
+      var j = h - 1, a = I[j], b = K[j];
+      return "<tr" + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + '<span class="n">' + (s.taxYear + h - 1) + "</span></td><td>" + num.format(Math.round(a.base)) + "</td><td>" + num.format(Math.round(b.base)) + "</td>" +
+        '<td class="' + lowTd(a.cumTax, b.cumTax) + '">' + num.format(Math.round(a.cumTax)) + '</td><td class="' + lowTd(b.cumTax, a.cumTax) + '">' + num.format(Math.round(b.cumTax)) + "</td></tr>";
+    }).join("");
+    var y1 = I[0], k1 = K[0], dep1 = y1.deposits;
+    var tI = I[i].cumTax, tK = K[i].cumTax, d = Math.abs(tI - tK);
+    var when = function (f) { return f ? tr("år " + f + " (" + (s.taxYear + f - 1) + ")", "year " + f + " (" + (s.taxYear + f - 1) + ")") : tr("inte inom " + MAX_YEARS + " år", "not within " + MAX_YEARS + " years"); };
+    var items = [
+      tr("<b>ISK:</b> underlaget är värdet den 1 januari, 1 april, 1 juli och 1 oktober plus årets insättningar, delat med fyra. En insättning i januari räknas fullt, en i december bara till en fjärdedel – ett månadssparande i snitt till 62,5 %. Avkastningen under året räknas med, eftersom den finns i kvartalsvärdena.",
+         "<b>ISK:</b> the base is the value on 1 January, 1 April, 1 July and 1 October plus the year's deposits, divided by four. A January deposit counts in full, a December one only a quarter – monthly saving about 62.5% on average. The return during the year counts, as it is in the quarterly values."),
+      tr("<b>Kapitalförsäkring:</b> underlaget är värdet den 1 januari plus premierna under första halvåret och hälften av premierna under andra halvåret – ett månadssparande räknas till 75 %. Årets avkastning räknas först året efter, när den finns i värdet den 1 januari.",
+         "<b>Endowment insurance:</b> the base is the value on 1 January plus the premiums in the first half-year and half of those in the second – monthly saving counts at 75%. The year's return only counts the year after, when it is in the value on 1 January."),
+      tr("Första året sparar du " + esc(formatSek(dep1)) + ": underlaget blir " + esc(formatSek(y1.base)) + " på ISK och " + esc(formatSek(k1.base)) + " i kapitalförsäkringen. Insättningarna väger alltså tyngre i kapitalförsäkringen, medan avkastningen väger tyngre på ISK när kapitalet har vuxit.",
+         "In the first year you save " + esc(formatSek(dep1)) + ": the base is " + esc(formatSek(y1.base)) + " on the ISK and " + esc(formatSek(k1.base)) + " in endowment insurance. So the deposits weigh more in endowment insurance, while the return weighs more on the ISK once the capital has grown."),
+      fr > 0 ? tr("Underlag upp till " + esc(formatSek(fr)) + " är skattefritt (för ISK och KF tillsammans" + (s.other > 0 ? ", och ditt andra sparande på " + esc(formatSek(s.other)) + " använder det först" : "") + "). " + (fI === fK ? (fI ? "Båda betalar skatt första gången " + when(fI) + "." + (fI > 1 ? " Fram till dess är de lika." : "") : "Ingen av dem betalar skatt inom " + MAX_YEARS + " år.")
+            : "ISK betalar skatt första gången " + when(fI) + ", kapitalförsäkringen " + when(fK) + ". Fram till dess är de lika."),
+          "A base up to " + esc(formatSek(fr)) + " is tax-free (for ISK and KF together" + (s.other > 0 ? ", and your other savings of " + esc(formatSek(s.other)) + " use it first" : "") + "). " + (fI === fK ? (fI ? "Both pay tax for the first time in " + when(fI) + "." + (fI > 1 ? " Until then they are the same." : "") : "Neither pays tax within " + MAX_YEARS + " years.")
+            : "The ISK pays tax for the first time in " + when(fI) + ", endowment insurance in " + when(fK) + ". Until then they are the same."))
+        : tr("Utan skattefri nivå betalar båda skatt från första kronan: första året " + esc(formatSek(y1.tax)) + " på ISK och " + esc(formatSek(k1.tax)) + " i kapitalförsäkringen.",
+          "Without a tax-free level both pay tax from the first krona: in the first year " + esc(formatSek(y1.tax)) + " on the ISK and " + esc(formatSek(k1.tax)) + " in endowment insurance."),
+      d < 1 ? tr("Efter " + yearsTxt(n) + " har ingen av dem betalat mer skatt än den andra" + (tI < 1 ? " – båda ryms inom den skattefria nivån." : "."), "After " + yearsTxt(n) + " neither has paid more tax than the other" + (tI < 1 ? " – both fit within the tax-free level." : "."))
+        : tr("Efter " + yearsTxt(n) + " har ISK betalat " + esc(formatSek(tI)) + " och kapitalförsäkringen " + esc(formatSek(tK)) + " i skatt totalt, " + esc(formatSek(d)) + " mindre " + (tK < tI ? "i kapitalförsäkringen" : "på ISK") + ". Skillnaden blir liten eftersom de två effekterna drar åt olika håll.",
+          "After " + yearsTxt(n) + " the ISK has paid " + esc(formatSek(tI)) + " and endowment insurance " + esc(formatSek(tK)) + " in tax in total, " + esc(formatSek(d)) + " less " + (tK < tI ? "in endowment insurance" : "on the ISK") + ". The difference is small because the two effects pull in opposite directions.")
+    ];
+    $("ik").innerHTML = "<h2>" + tr("ISK eller kapitalförsäkring?", "ISK or endowment insurance?") + "</h2>" +
+      '<p class="sub">' + esc(tr("Samma skattesats, (statslåneräntan + 1 procentenhet, minst 1,25 %) × 30 % = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " " + s.taxYear + ", men kapitalunderlaget räknas olika. Tabellen visar underlaget det sista året och skatten totalt. Markerat = lägst skatt.",
+        "The same tax rate, (the government borrowing rate + 1 percentage point, at least 1.25%) × 30% = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " in " + s.taxYear + ", but the capital base is measured differently. The table shows the base in the last year and the total tax. Highlighted = lowest tax.")) + "</p>" +
+      '<div class="scroll"><table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      "<ul>" + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
   }
 
   // "Tax now or tax later?": the four combinations of the marginal tax when exchanging (none / all of the exchange above
