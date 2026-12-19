@@ -657,11 +657,18 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv`, yield tax at year end = value on 1 January × 15 % ×
     max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg` (= `RULES[y].slrAvg`), later years `slrMean`
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
-  - value after tax = value × (1 − payout tax), payout taxes `lvPay`: municipal only and/or municipal + 20 % (Excel: × 0,7)
-  - break-even (`lvBreak`): every sign change of (salary exchange − form) over `MAX_YEARS`, interpolated for the chart's
-    vertical marks (`draw` takes `p.ids`, `p.marks`, dashed series `dashed`) and reported with the capital after tax
+  - value after tax = value × (1 − payout tax). Payout tax `lvPay` = ONE choice (segmented control): "mun" (municipal only,
+    default; Excel: × 0,7) or "state" (municipal + 20 %). Until Dec 2026 both could be on at once (two lines) — owner asked for one
+  - break-even (`lvBreak` → `lvCross`, generic sign-change finder): every sign change of (salary exchange − form) over `MAX_YEARS`,
+    interpolated for the chart's vertical marks (`draw` takes `p.ids`, `p.marks`, dashed series `dashed`) and reported with the capital after tax
+  - "Vad skillnaden består av" (`lvParts`, card `#lv-why`): the difference after the horizon split in three parts that add up
+    exactly, g = insurance value per krona of premium (linear): yield = g × net − form (yield tax, tax-free level, fees, sale tax),
+    uplift = g × net × top-up, tax = insurance value × (marginal tax when exchanging − payout tax); plus where the yield part ALONE
+    changes sides. ⚠ Owner's expectation "ISK/KF win below 300 000 kr thanks to the tax-free level" holds for the yield part only:
+    the 5,76 % top-up (and 52 % in / 32 % out above the brytpunkt) puts salary exchange ahead from year 1. Default 62 000 / 2 000 / 2027,
+    20 years: yield −14 571, top-up +26 126, tax +199 872; the yield part alone turns at year 32 (~1,1 MSEK). Do not "fix" this
   - output: verdict, tiles, a "Per månad" flow (gross → net → premium, warning when S − X < avgiftstak 8,07 IBB/12 with the
-    lost pension right ≈ 18,5 % × 93 % of the salary below it, not modelled), chart (value / difference vs the first form),
+    lost pension right ≈ 18,5 % × 93 % of the salary below it, not modelled), the breakdown, chart (value / difference vs the first form),
     break-even table, horizon table, year table with CSV/Excel (`lvCols`), note
   Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
   942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
