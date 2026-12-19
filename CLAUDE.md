@@ -704,6 +704,10 @@ and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; ot
   year after in KF), and below the 300 000 kr level neither pays tax. Defaults: year-1 base 7 237 vs 8 572 kr, first tax year
   16 vs 17, total tax after 20 y 3 791 vs 3 419 kr. The card shows the base in the last year and the total tax per horizon plus
   those sentences with live numbers; the year table has both bases
+  The owner then asked why the card's amounts differ from "Efter skatt vid olika horisonter": the card shows the
+  kapitalunderlag (what the tax is charged on), the horizon table the value on 31 December. A bullet says so and works the KF
+  base out for the first horizon (1 Jan value + ½ + ¼ of the year's premiums; the three parts are rounded by largest remainder
+  so they add up to the base in the table — plain rounding was 1 kr off now and then)
 - CSV/Excel of the year table (`lonevaxling-isk-kf-<year>-<n>ar.csv`)
 - Not on pensionslyft.se yet: adding it needs `scripts/lib/apps.mjs` in Pensionslyft and the `paths` of
   `notify-pensionslyft-apps.yml`. Verify every December: the same items as the Löneväxling tab (`RULES` incl. `slrAvg`

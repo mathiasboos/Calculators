@@ -831,12 +831,31 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     }).join("");
     var y1 = I[0], k1 = K[0], dep1 = y1.deposits;
     var tI = I[i].cumTax, tK = K[i].cumTax, d = Math.abs(tI - tK);
+    // The base is not the account's value: worked example from the first horizon, so the user can tie this table to
+    // "Efter skatt vid olika horisonter" (value on 31 December). Deposits are equal each month: H1 = ½, half of H2 = ¼.
+    var h0 = hs[0], kx = K[h0 - 1], ix = I[h0 - 1], yx = tr("år " + h0 + " (" + (s.taxYear + h0 - 1) + ")", "year " + h0 + " (" + (s.taxYear + h0 - 1) + ")");
+    // Round the three parts so they add up to the rounded base shown in the table (largest remainder; each part
+    // stays within 1 kr of its exact value) – plain rounding made the printed sum 1 kr off now and then.
+    var kp = [kx.opening, kx.deposits / 2, kx.deposits / 4], kr = kp.map(Math.floor),
+      left = Math.round(kx.base) - kr[0] - kr[1] - kr[2];
+    [0, 1, 2].sort(function (a, b) { return (kp[b] - kr[b]) - (kp[a] - kr[a]); }).forEach(function (j) { if (left > 0) { kr[j]++; left--; } });
+    var notValue = tr("<b>Underlaget är inte kontots värde.</b> " + yx.charAt(0).toUpperCase() + yx.slice(1) + " är kapitalförsäkringens underlag värdet den 1 januari " + esc(formatSek(kr[0])) +
+        " + premierna första halvåret " + esc(formatSek(kr[1])) + " + hälften av andra halvårets " + esc(formatSek(kr[2])) + " = " + esc(formatSek(kx.base)) +
+        ", och ISK:s " + esc(formatSek(ix.base)) + " är snittet av kvartalsvärdena plus en fjärdedel av insättningarna. Värdet den 31 december samma år är " + esc(formatSek(kx.net)) +
+        (Math.abs(kx.net - ix.net) < 0.5 ? "" : " i kapitalförsäkringen och " + esc(formatSek(ix.net)) + " på ISK") +
+        " – det är det som visas under Efter skatt vid olika horisonter. Årets avkastning och de sista insättningarna hamnar i underlaget först året efter.",
+      "<b>The base is not the account's value.</b> In " + yx + " the endowment insurance base is the value on 1 January " + esc(formatSek(kr[0])) +
+        " + the premiums in the first half-year " + esc(formatSek(kr[1])) + " + half of the second half-year's " + esc(formatSek(kr[2])) + " = " + esc(formatSek(kx.base)) +
+        ", and the ISK's " + esc(formatSek(ix.base)) + " is the mean of the quarterly values plus a quarter of the deposits. The value on 31 December that year is " + esc(formatSek(kx.net)) +
+        (Math.abs(kx.net - ix.net) < 0.5 ? "" : " in endowment insurance and " + esc(formatSek(ix.net)) + " on the ISK") +
+        " – that is what After tax for different horizons shows. The year's return and the last deposits only reach the base the year after.");
     var when = function (f) { return f ? tr("år " + f + " (" + (s.taxYear + f - 1) + ")", "year " + f + " (" + (s.taxYear + f - 1) + ")") : tr("inte inom " + MAX_YEARS + " år", "not within " + MAX_YEARS + " years"); };
     var items = [
       tr("<b>ISK:</b> underlaget är värdet den 1 januari, 1 april, 1 juli och 1 oktober plus årets insättningar, delat med fyra. En insättning i januari räknas fullt, en i december bara till en fjärdedel – ett månadssparande i snitt till 62,5 %. Avkastningen under året räknas med, eftersom den finns i kvartalsvärdena.",
          "<b>ISK:</b> the base is the value on 1 January, 1 April, 1 July and 1 October plus the year's deposits, divided by four. A January deposit counts in full, a December one only a quarter – monthly saving about 62.5% on average. The return during the year counts, as it is in the quarterly values."),
       tr("<b>Kapitalförsäkring:</b> underlaget är värdet den 1 januari plus premierna under första halvåret och hälften av premierna under andra halvåret – ett månadssparande räknas till 75 %. Årets avkastning räknas först året efter, när den finns i värdet den 1 januari.",
          "<b>Endowment insurance:</b> the base is the value on 1 January plus the premiums in the first half-year and half of those in the second – monthly saving counts at 75%. The year's return only counts the year after, when it is in the value on 1 January."),
+      notValue,
       tr("Första året sparar du " + esc(formatSek(dep1)) + ": underlaget blir " + esc(formatSek(y1.base)) + " på ISK och " + esc(formatSek(k1.base)) + " i kapitalförsäkringen. Insättningarna väger alltså tyngre i kapitalförsäkringen, medan avkastningen väger tyngre på ISK när kapitalet har vuxit.",
          "In the first year you save " + esc(formatSek(dep1)) + ": the base is " + esc(formatSek(y1.base)) + " on the ISK and " + esc(formatSek(k1.base)) + " in endowment insurance. So the deposits weigh more in endowment insurance, while the return weighs more on the ISK once the capital has grown."),
       fr > 0 ? tr("Underlag upp till " + esc(formatSek(fr)) + " är skattefritt (för ISK och KF tillsammans" + (s.other > 0 ? ", och ditt andra sparande på " + esc(formatSek(s.other)) + " använder det först" : "") + "). " + (fI === fK ? (fI ? "Båda betalar skatt första gången " + when(fI) + "." + (fI > 1 ? " Fram till dess är de lika." : "") : "Ingen av dem betalar skatt inom " + MAX_YEARS + " år.")
@@ -850,8 +869,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
           "After " + yearsTxt(n) + " the ISK has paid " + esc(formatSek(tI)) + " and endowment insurance " + esc(formatSek(tK)) + " in tax in total, " + esc(formatSek(d)) + " less " + (tK < tI ? "in endowment insurance" : "on the ISK") + ". The difference is small because the two effects pull in opposite directions.")
     ];
     $("ik").innerHTML = "<h2>" + tr("ISK eller kapitalförsäkring?", "ISK or endowment insurance?") + "</h2>" +
-      '<p class="sub">' + esc(tr("Samma skattesats, (statslåneräntan + 1 procentenhet, minst 1,25 %) × 30 % = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " " + s.taxYear + ", men kapitalunderlaget räknas olika. Tabellen visar underlaget det sista året och skatten totalt. Markerat = lägst skatt.",
-        "The same tax rate, (the government borrowing rate + 1 percentage point, at least 1.25%) × 30% = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " in " + s.taxYear + ", but the capital base is measured differently. The table shows the base in the last year and the total tax. Highlighted = lowest tax.")) + "</p>" +
+      '<p class="sub">' + esc(tr("Samma skattesats, (statslåneräntan + 1 procentenhet, minst 1,25 %) × 30 % = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " " + s.taxYear + ", men kapitalunderlaget räknas olika. Tabellen visar underlaget – beloppet skatten räknas på, inte kontots värde – det sista året och skatten totalt. Markerat = lägst skatt.",
+        "The same tax rate, (the government borrowing rate + 1 percentage point, at least 1.25%) × 30% = " + pc(schablonRate(s.slrFirst) * TAX_RATE, 3) + " in " + s.taxYear + ", but the capital base is measured differently. The table shows the base – the amount the tax is charged on, not the account's value – in the last year and the total tax. Highlighted = lowest tax.")) + "</p>" +
       '<div class="scroll"><table><thead><tr>' + head.map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows + "</tbody></table></div>" +
       "<ul>" + items.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>";
   }
