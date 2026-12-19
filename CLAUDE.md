@@ -677,7 +677,31 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
   942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
   2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
-  `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html and Pensionskompassen_offline.html — replace all three)
+  `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html, Pensionskompassen_offline.html and Salary Exchange vs ISK and KF.html — replace all four)
+
+### Salary Exchange vs ISK and KF.html — salary exchange vs ISK and kapitalförsäkring
+
+Standalone version of the Löneväxling tab above, limited to ISK and KF (both always shown, no form chips), same UI, SV/EN
+toggle and Pensionslyft header. The engine is COPIED from "Savings Account Comparison.html" and must be kept in step by hand:
+`RULES` (same fields), the lv constants, `simulateLv`, `lvCalc`, `lvParts`, `lvCross`, `lvBeSentence`; `simulate` is a cut-down
+ISK/KF-only copy (`p.monthly` = the net salary given up, no lump sum). Checked against the tab: identical values for ISK, KF
+and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; other 400 000, uplift 3 %, 5 %, Stockholm).
+- One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the KF extra fee (`extra_kf`) and the tax-free
+  level field (`fri`, `useFri`) under More settings
+- Verdict, tiles and the "Vad skillnaden består av" breakdown compare with the BETTER of ISK and KF at the horizon (`bestAt`);
+  the breakdown table shows both
+- Recommended amount (`lvRecommended`, line under the amount, "Använd" button) = salary − max(brytpunkt, avgiftstak), floored
+  to 100 kr: all of it saves state tax AND the salary stays above the public pension ceiling. 2027 under 67: the tak
+  (58 239) is above the brytpunkt (56 483), so the tak binds; 66+/67+ the brytpunkt binds
+- "Skatt nu eller skatt sen?" (`renderMatrix`, `#mx`): rows = tax when exchanging (`lvCalc(..., bandMode)` "low" = none of the
+  exchange above the brytpunkt, "high" = all of it, plus the user's own mix as a middle row when partly above), columns = the
+  two payout taxes; cell = difference after tax at the horizon vs the better of ISK/KF + the break-even against it. The
+  user's cell is outlined (`.me`); clicking a cell sets `lvPay`. Replaced a salary × horizon table, whose rows were almost all
+  identical (the salary only matters through the band above the brytpunkt). Stacked layout ≤ 519 px
+- CSV/Excel of the year table (`lonevaxling-isk-kf-<year>-<n>ar.csv`)
+- Not on pensionslyft.se yet: adding it needs `scripts/lib/apps.mjs` in Pensionslyft and the `paths` of
+  `notify-pensionslyft-apps.yml`. Verify every December: the same items as the Löneväxling tab (`RULES` incl. `slrAvg`
+  estimate, `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`, `KOMMUNALSKATT_2026`)
 
 ### Savings Account Comparison SEB.html — generated, never edited by hand
 
@@ -740,7 +764,7 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
 - Not modelled: bostadstillägg, partial withdrawal, work after `R`, PGB, residence years < 40; garantipension and
   inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
-  replace it there, here and in Savings Account Comparison.html), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
+  replace it there, here, in Savings Account Comparison.html and in Salary Exchange vs ISK and KF.html), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
   levels in `gpAmount` / `iptAmount`.
 - On pensionslyft.se as "Inkomstpension tidigt eller sent?" (`/inkomstpension-tidigt-eller-sent`, `/en/income-pension-timing`,
   slug `inkomstpension` in Pensionslyft's `scripts/lib/apps.mjs`); a change on `main` is picked up by `apps.yml` (see Publishing below)
