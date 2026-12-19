@@ -654,6 +654,10 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     (`bp` / `bpOld` per year ÷ 12, age group `lvAge` = fyllt `oldAge` vid årets ingång: 66 in 2025–26, 67 in 2027). Grundavdrag
     and jobbskatteavdrag are taken as flat (true under the age limit above ~40 000 kr/month); for the older group the tapering
     förhöjt grundavdrag below the brytpunkt is only mentioned. Salary and limits are held at the start year's level
+  - kommunalskatt `lvMun` (used both when exchanging and on payout): municipality list `#lv-kommun` (`KOMMUNALSKATT_2026`,
+    kommun + region, copied from Income Pension Timing.html; choosing sets `lvMun`, `lvKommun` = the name) or your own value in
+    `#lv-mun` (`pctField`, ± 0,1, decimals; typing or stepping clears `lvKommun`). Default `MUN_DEFAULT` 32,38 % as the other
+    calculators. No burial/church fee (the hint says so)
   - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv`, yield tax at year end = value on 1 January × 15 % ×
     max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg` (= `RULES[y].slrAvg`), later years `slrMean`
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
@@ -666,13 +670,14 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     uplift = g × net × top-up, tax = insurance value × (marginal tax when exchanging − payout tax); plus where the yield part ALONE
     changes sides. ⚠ Owner's expectation "ISK/KF win below 300 000 kr thanks to the tax-free level" holds for the yield part only:
     the 5,76 % top-up (and 52 % in / 32 % out above the brytpunkt) puts salary exchange ahead from year 1. Default 62 000 / 2 000 / 2027,
-    20 years: yield −14 571, top-up +26 126, tax +199 872; the yield part alone turns at year 32 (~1,1 MSEK). Do not "fix" this
+    20 years, 32,38 %: yield −14 595, top-up +25 919, tax +199 872; the yield part alone turns at year 32 (~1,1 MSEK). Do not "fix" this
   - output: verdict, tiles, a "Per månad" flow (gross → net → premium, warning when S − X < avgiftstak 8,07 IBB/12 with the
     lost pension right ≈ 18,5 % × 93 % of the salary below it, not modelled), the breakdown, chart (value / difference vs the first form),
     break-even table, horizon table, year table with CSV/Excel (`lvCols`), note
   Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
   942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
-  2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`
+  2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
+  `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html and Pensionskompassen_offline.html — replace all three)
 
 ### Savings Account Comparison SEB.html — generated, never edited by hand
 
@@ -735,7 +740,7 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
 - Not modelled: bostadstillägg, partial withdrawal, work after `R`, PGB, residence years < 40; garantipension and
   inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
-  replace both), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
+  replace it there, here and in Savings Account Comparison.html), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
   levels in `gpAmount` / `iptAmount`.
 - On pensionslyft.se as "Inkomstpension tidigt eller sent?" (`/inkomstpension-tidigt-eller-sent`, `/en/income-pension-timing`,
   slug `inkomstpension` in Pensionslyft's `scripts/lib/apps.mjs`); a change on `main` is picked up by `apps.yml` (see Publishing below)

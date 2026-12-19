@@ -232,6 +232,13 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
   var STATE_TAX = 20;                    // state income tax above the brytpunkt, %
   var AVGIFTSTAK = 8.07;                 // salary up to 8,07 IBB a year earns public pension
   var LV_COLOR = "#000000";
+  // Kommunalskatt 2026 (kommun + region, without the burial/church fee), SCB. Copied from Income Pension Timing.html /
+  // Pensionskompassen_offline.html — replace all three every December. MUN_DEFAULT = Typfallsmodellen's default (≈ the
+  // national average).
+  var MUN_DEFAULT = 32.38;
+  var KOMMUNALSKATT_2026 = {
+    "Ale":32.80,"Alingsås":32.84,"Alvesta":33.42,"Aneby":33.85,"Arboga":33.29,"Arjeplog":34.84,"Arvidsjaur":34.14,"Arvika":34.03,"Askersund":34.15,"Avesta":33.95,"Bengtsfors":34.40,"Berg":34.22,"Bjurholm":35.00,"Bjuv":32.17,"Boden":33.94,"Bollebygd":33.07,"Bollnäs":33.37,"Borgholm":33.44,"Borlänge":34.40,"Borås":32.79,"Botkyrka":32.23,"Boxholm":33.37,"Bromölla":33.74,"Bräcke":35.09,"Burlöv":31.27,"Båstad":31.41,"Dals-Ed":34.69,"Danderyd":30.58,"Degerfors":35.30,"Dorotea":35.65,"Eda":34.55,"Ekerö":31.45,"Eksjö":34.02,"Emmaboda":33.82,"Enköping":33.05,"Eskilstuna":32.85,"Eslöv":31.72,"Essunga":33.05,"Fagersta":32.99,"Falkenberg":32.50,"Falköping":33.43,"Falun":34.05,"Filipstad":34.55,"Finspång":33.70,"Flen":33.10,"Forshaga":34.63,"Färgelanda":34.39,"Gagnef":34.27,"Gislaved":33.75,"Gnesta":32.95,"Gnosjö":34.00,"Gotland":33.60,"Grums":34.78,"Grästorp":33.47,"Gullspång":33.97,"Gällivare":33.89,"Gävle":33.77,"Göteborg":32.60,"Götene":33.60,"Habo":33.93,"Hagfors":34.30,"Hallsberg":33.85,"Hallstahammar":32.69,"Halmstad":32.38,"Hammarö":35.05,"Haninge":31.28,"Haparanda":33.84,"Heby":34.21,"Hedemora":34.15,"Helsingborg":31.39,"Herrljunga":33.62,"Hjo":33.48,"Hofors":34.37,"Huddinge":31.71,"Hudiksvall":33.12,"Hultsfred":33.77,"Hylte":33.85,"Håbo":33.30,"Hällefors":34.35,"Härjedalen":34.17,"Härnösand":34.63,"Härryda":31.98,"Hässleholm":32.38,"Höganäs":30.91,"Högsby":34.07,"Hörby":32.26,"Höör":32.63,"Jokkmokk":34.29,"Järfälla":31.52,"Jönköping":33.40,"Kalix":33.89,"Kalmar":33.67,"Karlsborg":32.80,"Karlshamn":33.80,"Karlskoga":34.30,"Karlskrona":33.69,"Karlstad":33.55,"Katrineholm":32.95,"Kil":34.63,"Kinda":33.00,"Kiruna":34.39,"Klippan":31.93,"Knivsta":32.62,"Kramfors":34.43,"Kristianstad":32.64,"Kristinehamn":34.25,"Krokom":33.87,"Kumla":33.84,"Kungsbacka":32.58,"Kungsör":32.91,"Kungälv":32.92,"Kävlinge":29.59,"Köping":33.04,"Laholm":32.80,"Landskrona":31.42,"Laxå":35.00,"Lekeberg":33.73,"Leksand":33.80,"Lerum":32.03,"Lessebo":33.81,"Lidingö":29.67,"Lidköping":32.74,"Lilla Edet":33.85,"Lindesberg":34.60,"Linköping":31.75,"Ljungby":33.07,"Ljusdal":33.87,"Ljusnarsberg":33.80,"Lomma":30.72,"Ludvika":34.05,"Luleå":33.84,"Lund":32.42,"Lycksele":34.90,"Lysekil":33.94,"Malmö":32.42,"Malung-Sälen":34.45,"Malå":35.20,"Mariestad":32.74,"Mark":32.99,"Markaryd":33.31,"Mellerud":34.08,"Mjölby":33.45,"Mora":34.32,"Motala":33.25,"Mullsjö":34.10,"Munkedal":34.86,"Munkfors":34.30,"Mölndal":31.99,"Mönsterås":34.07,"Mörbylånga":34.07,"Nacka":30.11,"Nora":34.55,"Norberg":33.54,"Nordanstig":34.02,"Nordmaling":35.10,"Norrköping":33.30,"Norrtälje":32.05,"Norsjö":35.20,"Nybro":34.19,"Nykvarn":32.30,"Nyköping":32.25,"Nynäshamn":32.18,"Nässjö":34.30,"Ockelbo":34.27,"Olofström":33.75,"Orsa":34.30,"Orust":33.69,"Osby":33.99,"Oskarshamn":34.21,"Ovanåker":33.37,"Oxelösund":33.05,"Pajala":34.74,"Partille":31.36,"Perstorp":31.99,"Piteå":33.59,"Ragunda":34.92,"Robertsfors":35.00,"Ronneby":33.68,"Rättvik":33.80,"Sala":33.19,"Salem":32.00,"Sandviken":33.12,"Sigtuna":31.83,"Simrishamn":31.69,"Sjöbo":32.10,"Skara":33.38,"Skellefteå":34.45,"Skinnskatteberg":33.34,"Skurup":31.60,"Skövde":33.09,"Smedjebacken":34.44,"Sollefteå":34.68,"Sollentuna":30.45,"Solna":29.70,"Sorsele":35.45,"Sotenäs":33.47,"Staffanstorp":30.12,"Stenungsund":33.12,"Stockholm":30.55,"Storfors":34.98,"Storuman":34.95,"Strängnäs":32.50,"Strömstad":33.39,"Strömsund":34.92,"Sundbyberg":31.58,"Sundsvall":33.88,"Sunne":33.75,"Surahammar":33.19,"Svalöv":31.92,"Svedala":31.42,"Svenljunga":33.53,"Säffle":33.80,"Säter":34.30,"Sävsjö":33.68,"Söderhamn":33.17,"Söderköping":33.53,"Södertälje":32.38,"Sölvesborg":33.86,"Tanum":33.04,"Tibro":33.19,"Tidaholm":33.55,"Tierp":33.00,"Timrå":34.38,"Tingsryd":34.00,"Tjörn":33.19,"Tomelilla":31.79,"Torsby":34.30,"Torsås":33.79,"Tranemo":32.98,"Tranås":33.77,"Trelleborg":31.58,"Trollhättan":33.84,"Trosa":32.03,"Tyresö":31.83,"Täby":29.88,"Töreboda":33.20,"Uddevalla":33.64,"Ulricehamn":32.53,"Umeå":34.65,"Upplands Väsby":31.75,"Upplands-Bro":31.73,"Uppsala":32.85,"Uppvidinge":33.80,"Vadstena":34.35,"Vaggeryd":33.25,"Valdemarsvik":34.03,"Vallentuna":31.23,"Vansbro":34.28,"Vara":33.25,"Varberg":31.73,"Vaxholm":31.63,"Vellinge":29.68,"Vetlanda":33.77,"Vilhelmina":35.50,"Vimmerby":34.22,"Vindeln":35.20,"Vingåker":33.50,"Vårgårda":33.09,"Vänersborg":33.69,"Vännäs":35.20,"Värmdö":31.31,"Värnamo":33.28,"Västervik":33.02,"Västerås":31.24,"Växjö":32.19,"Ydre":34.10,"Ystad":31.29,"Åmål":33.94,"Ånge":34.62,"Åre":33.92,"Årjäng":34.25,"Åsele":35.45,"Åstorp":31.47,"Åtvidaberg":33.94,"Älmhult":33.86,"Älvdalen":34.77,"Älvkarleby":34.40,"Älvsbyn":33.79,"Ängelholm":31.35,"Öckerö":33.04,"Ödeshög":33.95,"Örebro":33.65,"Örkelljunga":30.24,"Örnsköldsvik":33.85,"Östersund":33.72,"Österåker":28.93,"Östhammar":33.30,"Östra Göinge":32.17,"Överkalix":34.14,"Övertorneå":33.84
+  };
   var TAX_RATE = 0.30;      // tax on capital income
   var SCH_ADD = 1.0;        // schablonränta = SLR + 1 percentage point …
   var SCH_MIN = 1.25;       // … but at least 1,25 %
@@ -382,7 +389,7 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     min = min || 0; max = max == null ? Infinity : max;
     var position = Math.round(value / step * 1e9) / 1e9;
     var next = direction > 0 ? Math.floor(position) + 1 : Math.ceil(position) - 1;
-    return Math.min(max, Math.max(min, next * step));
+    return Math.min(max, Math.max(min, Math.round(next * step * 1e6) / 1e6));
   }
 
   // ─── State ────────────────────────────────────────────────────────────────
@@ -397,7 +404,7 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     taxForms: { isk: true, kf: false, fond: false, depa: false }, // the saving forms in the tax comparison
     // salary exchange: monthly salary before the exchange, exchanged amount per month, age group for the brytpunkt,
     // kommunalskatt, employer uplift, extra pension insurance fee, average SLR for the first year, compared forms and the payout tax (one)
-    lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: 32, lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0,
+    lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0,
     lvSlrAvg: RULES[2027].slrAvg, lvForms: { isk: true, kf: true, fond: false, depa: false }, lvPay: "mun", lvChart: "net",
     // "calc" = savings calculator, "tax" = tax comparison, "lv" = salary exchange
     page: /^#(skatt|tax)/.test(location.hash) ? "tax" : /^#(lonevaxling|l%C3%B6nev%C3%A4xling|löneväxling|salary)/i.test(location.hash) ? "lv" : "calc"
@@ -431,6 +438,13 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     return '<div class="field"><div class="fieldhead"><label for="' + id + '">' + label + "</label>" + (extra || "") + '</div><div class="row">' +
       '<button type="button" class="step" data-step="' + key + '" data-dir="-1" aria-label="' + tr("Minska", "Decrease") + " " + label.toLowerCase() + '">−</button>' +
       '<div class="num"><input id="' + id + '" data-key="' + key + '" data-stepby="' + step + '" type="text" inputmode="numeric" autocomplete="off" /><span>' + unit + "</span></div>" +
+      '<button type="button" class="step" data-step="' + key + '" data-dir="1" aria-label="' + tr("Öka", "Increase") + " " + label.toLowerCase() + '">+</button></div>' +
+      (hintId ? '<p class="hint" id="' + hintId + '"></p>' : "") + "</div>";
+  }
+  function pctField(id, label, key, step, hintId) {
+    return '<div class="field"><div class="fieldhead"><label for="' + id + '">' + label + '</label></div><div class="row">' +
+      '<button type="button" class="step" data-step="' + key + '" data-dir="-1" aria-label="' + tr("Minska", "Decrease") + " " + label.toLowerCase() + '">−</button>' +
+      '<div class="num"><input id="' + id + '" data-key="' + key + '" data-stepby="' + step + '" type="text" inputmode="decimal" autocomplete="off" /><span>%</span></div>' +
       '<button type="button" class="step" data-step="' + key + '" data-dir="1" aria-label="' + tr("Öka", "Increase") + " " + label.toLowerCase() + '">+</button></div>' +
       (hintId ? '<p class="hint" id="' + hintId + '"></p>' : "") + "</div>";
   }
@@ -514,8 +528,12 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
         amountField("lv-amount", tr("Löneväxling per månad (brutto)", "Salary exchanged per month (gross)"), "lvAmount", 100, "", "lv-amount-hint") +
         '<div class="field"><div class="lab">' + tr("Ålder vid årets ingång", "Age at the start of the year") + "</div>" +
           seg("lvAge", [["young", ""], ["old", ""]], "full") + '<p class="hint" id="lv-age-hint"></p></div>' +
-        slider("lv-mun", tr("Kommunalskatt", "Municipal tax"), "lvMun", 28, 36, 0.01, null,
-          tr("Gäller både när du avstår lön och när pensionen betalas ut. Snittet i Sverige är cirka 32,4 %.", "Applies both when you give up salary and when the pension is paid out. The Swedish average is about 32.4%.")) +
+        '<div class="field"><label for="lv-kommun">' + tr("Kommun", "Municipality") + '</label><select id="lv-kommun">' +
+          '<option value="">' + tr("— Välj kommun eller ange eget värde —", "— Choose a municipality or enter your own —") + "</option>" +
+          Object.keys(KOMMUNALSKATT_2026).sort(function (a, b) { return a.localeCompare(b, "sv"); }).map(function (k) {
+            return '<option value="' + esc(k) + '">' + esc(k) + " (" + esc(formatPercent(KOMMUNALSKATT_2026[k], 2)) + ")</option>";
+          }).join("") + "</select></div>" +
+        pctField("lv-mun", tr("Kommunalskatt", "Municipal tax"), "lvMun", 0.1, "lv-mun-hint") +
         slider("lv-uplift", tr("Arbetsgivarens påslag", "Employer's top-up"), "lvUplift", 0, 8, 0.01, "lv-uplift-hint") +
         '<div class="field"><div class="lab">' + tr("Jämför med", "Compare with") + '</div><div class="chips">' +
           ALL_OPTS().map(function (x) { return '<button type="button" class="chip" data-lvform="' + x.key + '" title="' + esc(x.long) + '"><i style="background:' + x.color + '"></i>' + esc(x.name) + "</button>"; }).join("") +
@@ -1265,6 +1283,11 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     $("lv-age-hint").textContent = tr(
       "Har du fyllt " + oa + " vid årets ingång får du förhöjt grundavdrag och en högre brytpunkt: " + formatSek(Math.round(r.bpOld / 12)) + " i månaden " + s.taxYear + ", annars " + formatSek(Math.round(r.bp / 12)) + ".",
       "If you had turned " + oa + " by the start of the year you get a higher basic deduction and a higher brytpunkt: " + formatSek(Math.round(r.bpOld / 12)) + " a month in " + s.taxYear + ", otherwise " + formatSek(Math.round(r.bp / 12)) + ".");
+    $("lv-mun-hint").textContent = (s.lvKommun
+      ? tr("Kommunalskatt " + s.lvKommun + " 2026 (kommun + region). ", "Municipal tax " + s.lvKommun + " 2026 (municipality + region). ")
+      : Math.abs(s.lvMun - MUN_DEFAULT) < 1e-9 ? tr("Snittet i Sverige 2026. ", "The Swedish average 2026. ") : tr("Eget värde. ", "Your own value. ")) +
+      tr("Gäller både när du avstår lön och när pensionen betalas ut. Begravnings- och kyrkoavgift ingår inte.",
+         "Applies both when you give up salary and when the pension is paid out. Burial and church fees are not included.");
     var upDef = Math.round(LV_UPLIFT * 100) / 100, upOff = Math.abs(s.lvUplift - upDef) > 1e-9;
     $("lv-uplift-hint").innerHTML = esc(tr(
       "Arbetsgivaravgift " + pc(AG_PCT) + " mot särskild löneskatt " + pc(SLP_PCT) + ": " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + " − 1 = " + pc(LV_UPLIFT) + ". Då kostar löneväxlingen arbetsgivaren lika mycket som lönen. Kontrollera vad din arbetsgivare ger.",
@@ -1556,6 +1579,7 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     $("chart").value = s.chart;
     $("view").value = s.view;
     $("lv-chart").value = s.lvChart;
+    $("lv-kommun").value = s.lvKommun;
   }
   function download(name, blob) {
     var url = URL.createObjectURL(blob);
@@ -1577,8 +1601,9 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
           var value = Number.isFinite(v) ? Math.max(0, v) : 0;
           if (key === "goal") state.goal = input.value.trim() === "" || value <= 0 ? null : value;
           else {
-            state[key] = value;
+            state[key] = key === "lvMun" ? Math.min(value, 60) : value;
             if (key === "regular") state.goal = null;   // typing your own saving leaves goal mode
+            if (key === "lvMun") { state.lvKommun = ""; $("lv-kommun").value = ""; }   // own value
           }
           render();
         });
@@ -1614,6 +1639,11 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
       el.addEventListener("blur", syncInputs);
     });
     $("lv-chart").addEventListener("change", function (e) { state.lvChart = e.target.value; renderLv(); });
+    $("lv-kommun").addEventListener("change", function (e) {
+      state.lvKommun = e.target.value;
+      if (e.target.value) state.lvMun = KOMMUNALSKATT_2026[e.target.value];
+      syncInputs(); render();
+    });
     [["data-lvform", "lvForms"]].forEach(function (pair) {
       Array.prototype.forEach.call(document.querySelectorAll("[" + pair[0] + "]"), function (b) {
         b.addEventListener("click", function () {
@@ -1652,8 +1682,9 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
         var next = stepValue(Number.isFinite(cur) ? cur : 0, Number(input.dataset.stepby), dir, 0);
         if (key === "goal") state.goal = next > 0 ? next : null;
         else {
-          state[key] = next;
+          state[key] = key === "lvMun" ? Math.min(next, 60) : next;
           if (key === "regular") state.goal = null;   // stepping from the shown (calculated) amount leaves goal mode
+          if (key === "lvMun") { state.lvKommun = ""; $("lv-kommun").value = ""; }   // own value
         }
         input.value = groupDigits(String(next));
         render();
