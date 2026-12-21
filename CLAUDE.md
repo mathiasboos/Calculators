@@ -698,11 +698,30 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 
 ### Salary Exchange vs ISK and KF.html — salary exchange vs ISK and kapitalförsäkring
 
-Standalone version of the Löneväxling tab above, limited to ISK and KF (both always shown, no form chips), same UI, SV/EN
-toggle and Pensionslyft header. The engine is COPIED from "Savings Account Comparison.html" and must be kept in step by hand:
-`RULES` (same fields), the lv constants incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvParts`, `lvCross`, `lvBeSentence`; `simulate` is a cut-down
-ISK/KF-only copy (`p.monthly` = the net salary given up, no lump sum). Checked against the tab: identical values for ISK, KF
-and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; other 400 000, uplift 3 %, 5 %, Stockholm).
+Standalone version of the Löneväxling tab above, same UI, SV/EN toggle and Pensionslyft header. Since Dec 2026 (owner's
+12-point list) it has gone further than the tab — the items below marked (standalone) are NOT in the master tab / SEB copy
+yet; port them by hand if asked. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
+incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
+the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone and no new options the values
+equal the tab's (defaults: LV 675 768, ISK 464 572).
+- (standalone) Forms: chips "Jämför med" (`.formchip`, `state.forms`, ISK only at the start, at least one); `KINDS` are always
+  simulated, `FORMS()` = the chosen ones drive display; `bestAt` = best chosen form. Depå sliders (`div`, `fundShare`) show only
+  with depå chosen. The ISK/KF card (`renderIk`) always shows both plus a salary exchange column (base = value on 1 Jan,
+  `c.lv[j].opening`; total yield tax `cumTax`)
+- (standalone) `lvParts` = seven exact rows from separate cached runs `c.ser(name)` ("lvn"/"lvnnf"/"lvg" = the insurance fed
+  net / net without fees / gross, "nf:k"/"nfnofri:k" = the form without fees / and without the tax-free level): fees, fri
+  (tax-free level), ytax (the rest of the yield tax, incl. dividend/sale tax), taxIn = lvg − lvn (income tax avoided, grown),
+  uplift = lv − lvg, payout = −lv × payout tax. Owner's case 1 000 kr/month, 0 % kommunal, 0 % return, 5 % uplift, 1 year:
+  taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up). Header "Löneväxling jämfört mot"
+- (standalone) Fixed fees: `lvFixed` and `kfFixed` (kr/yr, monthly ÷ 12), indexed by `feeIndexRate` %/yr when `feeIndex`
+  (`fixedAt(p, base, y)`, default 2 %). `payYears` (0 = whole horizon, `paying(p, y)`): deposits/premiums only the first N years
+- (standalone) Payout card `#wd` (`wdEnd`/`wdSolve`/`wdAll`/`renderWd`): capital at the horizon drawn monthly (start of month)
+  over N years to 0 by bisection, return/fees/yield tax continue (`slrMean`); LV × (1 − payout tax); ISK/KF base as while
+  saving, fri applies; fondkonto/depå approximation (sale tax on the whole value at the horizon, then yearly tax on 1 Jan value).
+  Rows 5–30 y + own `wdYears`; chart 5–40 y via `draw` with `p.ids`
+- (standalone) Explanations fold (`fold`, `hintBox`, `foldNote` on the note's h3 sections; open state in `foldOpen` via a
+  document-level `toggle` listener). Warnings in the flow card stay visible. Horizon card renamed "Kapitalvärde efter skatt vid
+  olika horisonter"; the matrix sub-text says the amounts are the total difference after N years
 - The bonus exchange (`lvBonus`, `lvBonusMonth`) as in the tab; here also in the "Skatt nu eller skatt sen?" rows (bandMode forces the bonus
   band too, the mix row is per year) and the ISK card (`simulate` rows carry `depH1` / `depH2`, so the KF worked example uses the real
   half-year premiums; a bullet gives the bonus month's weight on ISK and KF)
