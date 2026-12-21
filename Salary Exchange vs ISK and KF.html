@@ -556,12 +556,12 @@ h2 + details.fold { margin: -6px 0 12px; }
       '<button type="button" class="step" data-step="' + key + '" data-dir="1" aria-label="' + tr("Öka", "Increase") + " " + label.toLowerCase() + '">+</button></div>' +
       (after || "") + (hintId ? hintBox(hintId) : "") + "</div>";
   }
-  function pctField(id, label, key, step, hintId) {
+  function pctField(id, label, key, step, hintId, after) {
     return '<div class="field"><div class="fieldhead"><label for="' + id + '">' + label + '</label></div><div class="row">' +
       '<button type="button" class="step" data-step="' + key + '" data-dir="-1" aria-label="' + tr("Minska", "Decrease") + " " + label.toLowerCase() + '">−</button>' +
       '<div class="num"><input id="' + id + '" data-key="' + key + '" data-stepby="' + step + '" type="text" inputmode="decimal" autocomplete="off" /><span>%</span></div>' +
       '<button type="button" class="step" data-step="' + key + '" data-dir="1" aria-label="' + tr("Öka", "Increase") + " " + label.toLowerCase() + '">+</button></div>' +
-      (hintId ? hintBox(hintId) : "") + "</div>";
+      (after || "") + (hintId ? hintBox(hintId) : "") + "</div>";
   }
   function slider(id, label, key, min, max, step, hintId, hintStatic) {
     return '<div class="field" id="' + id + '-field"><div class="sliderhead"><label class="lab" for="' + id + '">' + label + '</label><output id="' + id + '-out" for="' + id + '"></output></div>' +
@@ -614,7 +614,7 @@ h2 + details.fold { margin: -6px 0 12px; }
         pctField("mun", tr("Kommunalskatt", "Municipal tax"), "lvMun", 0.1, "mun-hint") +
         '<div class="field"><div class="lab">' + tr("Skatt när pensionen betalas ut", "Tax when the pension is paid out") + "</div>" +
           seg("lvPay", PAY_ALL().map(function (v) { return [v.key, esc(v.seg)]; }), "full") + hintBox("pay-hint") + "</div>" +
-        slider("uplift", tr("Arbetsgivarens påslag", "Employer's top-up"), "lvUplift", 0, 8, 0.01, "uplift-hint") +
+        pctField("uplift", tr("Arbetsgivarens påslag", "Employer's top-up"), "lvUplift", 0.1, "uplift-hint", '<p class="hint rec" id="uplift-def"></p>') +
         '<div class="field"><div class="lab">' + tr("Sparhorisont", "Time horizon") + '</div><div class="chips">' +
           HORIZONS.map(function (h) { return '<button type="button" class="chip" data-years="' + h + '">' + h + "</button>"; }).join("") +
           '<div class="num"><input id="years" type="text" inputmode="numeric" autocomplete="off" aria-label="' + tr("Eget antal år", "Own number of years") + '" /><span>' + tr("år", "yrs") + "</span></div></div>" +
@@ -759,8 +759,10 @@ h2 + details.fold { margin: -6px 0 12px; }
     var upDef = Math.round(LV_UPLIFT * 100) / 100, upOff = Math.abs(s.lvUplift - upDef) > 1e-9;
     $("uplift-hint").innerHTML = esc(tr(
       "Arbetsgivaravgift " + pc(AG_PCT) + " mot särskild löneskatt " + pc(SLP_PCT) + ": " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + " − 1 = " + pc(LV_UPLIFT) + ". Då kostar löneväxlingen arbetsgivaren lika mycket som lönen. Kontrollera vad din arbetsgivare ger.",
-      "Employer contributions " + pc(AG_PCT) + " vs special payroll tax " + pc(SLP_PCT) + ": " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + " − 1 = " + pc(LV_UPLIFT) + ". Then the exchange costs the employer the same as the salary. Check what your employer gives.")) +
-      (upOff ? ' <button type="button" class="linkbtn" id="uplift-reset">' + tr("Återställ", "Reset") + "</button>" : "");
+      "Employer contributions " + pc(AG_PCT) + " vs special payroll tax " + pc(SLP_PCT) + ": " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + " − 1 = " + pc(LV_UPLIFT) + ". Then the exchange costs the employer the same as the salary. Check what your employer gives."));
+    var upHtml = esc(tr("Skriv in vad din arbetsgivare ger. Kostnadsneutralt: " + pc(upDef) + ".", "Enter what your employer gives. Cost-neutral: " + pc(upDef) + ".")) +
+      (upOff ? ' <button type="button" class="linkbtn" id="uplift-reset">' + tr("Använd " + pc(upDef), "Use " + pc(upDef)) + "</button>" : "");
+    if ($("uplift-def").innerHTML !== upHtml) $("uplift-def").innerHTML = upHtml;   // unchanged → keep the button, so a click after a blur still lands
     if (upOff) $("uplift-reset").onclick = function () { state.lvUplift = upDef; syncInputs(); render(); };
     $("pay-hint").textContent = tr(
       "Pensionen beskattas som lön. Bara kommunalskatt (" + pc(s.lvMun) + ") om din årsinkomst som pensionär ligger under brytpunkten, annars även 20 % statlig skatt (" + pc(s.lvMun + STATE_TAX) + "). ISK och kapitalförsäkring har ingen skatt vid uttag.",
@@ -1439,7 +1441,8 @@ h2 + details.fold { margin: -6px 0 12px; }
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
   var setAmount = function (key, value) {
-    if (key === "lvMun") { state.lvMun = Math.min(value, 60); state.lvKommun = ""; $("kommun").value = ""; }   // own value
+    if (key === "lvUplift") state.lvUplift = Math.min(value, 50);
+    else if (key === "lvMun") { state.lvMun = Math.min(value, 60); state.lvKommun = ""; $("kommun").value = ""; }   // own value
     else state[key] = value;
   };
   function bind() {

@@ -715,6 +715,9 @@ Figures quoted further down for this file were taken at 7 %.
   (tax-free level), ytax (the rest of the yield tax, incl. dividend/sale tax), taxIn = lvg − lvn (income tax avoided, grown),
   uplift = lv − lvg, payout = −lv × payout tax. Owner's case 1 000 kr/month, 0 % kommunal, 0 % return, 5 % uplift, 1 year:
   taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up). Header "Löneväxling jämfört mot"
+- (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
+  (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
+  field's blur still lands)
 - (standalone) Fixed fees: `lvFixed` and `kfFixed` (kr/yr, monthly ÷ 12), indexed by `feeIndexRate` %/yr when `feeIndex`
   (`fixedAt(p, base, y)`, default 2 %). `payYears` (0 = whole horizon, `paying(p, y)`): deposits/premiums only the first N years
 - (standalone) Payout card `#wd` (`wdEnd`/`wdSolve`/`wdAll`/`renderWd`): capital at the horizon drawn monthly (start of month)
