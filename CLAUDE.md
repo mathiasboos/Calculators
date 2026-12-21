@@ -661,7 +661,13 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv` (%) plus the fixed fee per contract `lvFixed` (kr per year,
     default 0, taken as ÷ 12 each month after the % fee, capped by the value; field `#lv-fixed` / `#lvFixed` under More settings,
     hint = its share of a year's premiums), yield tax at year end = value on 1 January × 15 % ×
-    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg` (= `RULES[y].slrAvg`), later years `slrMean`
+    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg`, later years `slrMean`
+  - first-year SLRs of the comparison: `lvSlrAvg` (pension insurance) and `lvSlrFirst` (ISK/KF; the tab's OWN key, passed to
+    the ISK/KF side as `q.slrFirst` in `lvCalc`, so the Sparkalkyl keeps its official `slrFirst`) both default to
+    `SLR_LV_DEFAULT` 2,50 %, the same as `slrMean` — the owner asked for one rate for both (Dec 2026). The hints show the year's
+    official value (`RULES[y].slr` / `.slrAvg`) with an "Använd x %" button and "Återställ 2,50 %"; a year switch moves a field
+    only while it sits on the old year's official value. With the defaults nothing moves: the insurance is empty on 1 January
+    of year 1 and the ISK/KF base is under the tax-free level
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
   - value after tax = value × (1 − payout tax). Payout tax `lvPay` = ONE choice (segmented control): "mun" (municipal only,
     default; Excel: × 0,7) or "state" (municipal + 20 %). Until Dec 2026 both could be on at once (two lines) — owner asked for one
@@ -685,7 +691,7 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 
 Standalone version of the Löneväxling tab above, limited to ISK and KF (both always shown, no form chips), same UI, SV/EN
 toggle and Pensionslyft header. The engine is COPIED from "Savings Account Comparison.html" and must be kept in step by hand:
-`RULES` (same fields), the lv constants, `simulateLv`, `lvCalc`, `lvParts`, `lvCross`, `lvBeSentence`; `simulate` is a cut-down
+`RULES` (same fields), the lv constants incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvParts`, `lvCross`, `lvBeSentence`; `simulate` is a cut-down
 ISK/KF-only copy (`p.monthly` = the net salary given up, no lump sum). Checked against the tab: identical values for ISK, KF
 and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; other 400 000, uplift 3 %, 5 %, Stockholm).
 - One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the fixed fee per contract (`lvFixed`), the KF extra fee (`extra_kf`) and the tax-free
