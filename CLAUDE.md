@@ -676,7 +676,7 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     break-even table, horizon table, year table with CSV/Excel (`lvCols`), note
   Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
   942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
-  2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
+  2027's 2,88 % is an ESTIMATE, `slrAvgEst` — the owner set it to the SLR of 30 Nov 2026, saying the 2026 average was at the same level; replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
   `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html, Pensionskompassen_offline.html and Salary Exchange vs ISK and KF.html — replace all four)
 
 ### Salary Exchange vs ISK and KF.html — salary exchange vs ISK and kapitalförsäkring

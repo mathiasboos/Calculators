@@ -217,14 +217,14 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
   //   slrAvg   = genomsnittlig statslåneränta of the year BEFORE (Skatteverket's allmänna råd SKV A <year>:1), the pension
   //              insurance yield tax = 15 % × max(slrAvg, 0,5 %) of the value on 1 January.
   //              2025: 2,15 % (average 2024) → 0,3225 %; 2026: 2,36 % (average 2025) → 0,354 %;
-  //              2027: ESTIMATE 2,70 % (`slrAvgEst`) until the 2026 average is published in January 2027 → replace it then
+  //              2027: ESTIMATE 2,88 % (`slrAvgEst`; owner: the 2026 average was at the level of SLR 30 Nov 2026) until the 2026 average is published in January 2027 → replace it then
   //   ibb      = inkomstbasbelopp; avgiftstak for the public pension = 8,07 IBB per year (2027: 698 862 kr = 58 239 kr/month)
   //   bp/bpOld = brytpunkt for state income tax, gross salary per year (Skatteverket tables 3 and 4), under / from `oldAge`
   //              at the start of the year. 2027: from PBB 59 600 (Swedbank: 56 483 / 64 883 kr/month), check Skatteverket's table
   var RULES = {
     2025: { slr: 1.96, slrDate: { sv: "30 nov 2024", en: "30 Nov 2024" }, fri: 150000, slrAvg: 2.15, ibb: 80600, bp: 643100, bpOld: 733200, oldAge: 66 },
     2026: { slr: 2.55, slrDate: { sv: "30 nov 2025", en: "30 Nov 2025" }, fri: 300000, slrAvg: 2.36, ibb: 83400, bp: 660400, bpOld: 760500, oldAge: 66 },
-    2027: { slr: 2.88, slrDate: { sv: "30 nov 2026", en: "30 Nov 2026" }, fri: 300000, slrAvg: 2.70, slrAvgEst: true, ibb: 86600, bp: 677800, bpOld: 778600, oldAge: 67 }
+    2027: { slr: 2.88, slrDate: { sv: "30 nov 2026", en: "30 Nov 2026" }, fri: 300000, slrAvg: 2.88, slrAvgEst: true, ibb: 86600, bp: 677800, bpOld: 778600, oldAge: 67 }
   };
   var AG_PCT = 31.42, SLP_PCT = 24.26;   // arbetsgivaravgift on salary vs särskild löneskatt on pension premiums
   var LV_UPLIFT = ((1 + AG_PCT / 100) / (1 + SLP_PCT / 100) - 1) * 100;   // 5,762 %: the same cost for the employer
