@@ -731,7 +731,7 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
   Changed Dec 2026 (owner: the insurance pays the fee on the whole premium, ISK only on the net): fees are now the REAL ones on each
   side, fees = (lv − lvnf) − (form − nf), and every other row is counted without fees: fri = lvnnf − lvnnffri, ytax = lvnnffri − nf,
   taxIn = lvgnf − lvnnf, uplift = lvnf − lvgnf (new runs "lvnf" = real premiums without fees, "lvgnf" = gross without fees). Still adds up
-  exactly. Defaults (1 000 kr, 6,5 %, 20 y, ISK): fees −9 142, up to 300 000 −9 116, taxIn +242 522, uplift +26 669, payout −152 955 = +97 978
+  exactly. Shown on two rows (owner): `feesLv` = lv − lvnf (≤ 0) and `feesF` = nf − form (≥ 0), fees = their sum. Defaults (1 000 kr, 6,5 %, 20 y, ISK): fees −17 300 + 8 158 = −9 142, up to 300 000 −9 116, taxIn +242 522, uplift +26 669, payout −152 955 = +97 978
 - (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
   (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
   field's blur still lands)
