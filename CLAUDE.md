@@ -658,9 +658,26 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     kommun + region, copied from Income Pension Timing.html; choosing sets `lvMun`, `lvKommun` = the name) or your own value in
     `#lv-mun` (`pctField`, ± 0,1, decimals; typing or stepping clears `lvKommun`). Default `MUN_DEFAULT` 32,38 % as the other
     calculators. No burial/church fee (the hint says so)
-  - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv`, yield tax at year end = value on 1 January × 15 % ×
-    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg` (= `RULES[y].slrAvg`), later years `slrMean`
+  - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv` (%) plus the fixed fee per contract `lvFixed` (kr per year,
+    default 0, taken as ÷ 12 each month after the % fee, capped by the value; field `#lv-fixed` / `#lvFixed` under More settings,
+    hint = its share of a year's premiums), yield tax at year end = value on 1 January × 15 % ×
+    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg`, later years `slrMean`
+  - first-year SLRs of the comparison: `lvSlrAvg` (pension insurance) and `lvSlrFirst` (ISK/KF; the tab's OWN key, passed to
+    the ISK/KF side as `q.slrFirst` in `lvCalc`, so the Sparkalkyl keeps its official `slrFirst`) both default to
+    `SLR_LV_DEFAULT` 2,50 %, the same as `slrMean` — the owner asked for one rate for both (Dec 2026). The hints show the year's
+    official value (`RULES[y].slr` / `.slrAvg`) with an "Använd x %" button and "Återställ 2,50 %"; a year switch moves a field
+    only while it sits on the old year's official value. With the defaults nothing moves: the insurance is empty on 1 January
+    of year 1 and the ISK/KF base is under the tax-free level
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
+  - Bonusväxling (owner, Dec 2026): `lvBonus` = a bonus exchanged once a year (gross, default 0 = off) paid at the start of month
+    `lvBonusMonth` (0 = January, default 2 = March; select shown only while the bonus is > 0). It sits on top of the yearly salary:
+    the income given up is [12 × (S − X), 12 × S + B], so the bonus's state-tax band is the part of [12 × S, 12 × S + B] above the
+    yearly brytpunkt (`bandB`). Premium B × (1 + uplift) into `simulateLv` (`lvBonusPrem`) and the net bonus into `simulate`
+    (`lvBonusNet`, only set on the alternative's copy, so the Sparkalkyl is untouched) in that month. `lvCalc` also returns the
+    yearly totals `grossY` / `taxY` / `netY` / `premY` / `bandY` and `any` (X > 0 or B > 0); `lvParts` works on the yearly totals
+    so the three parts still add up exactly with the bonus's own marginal tax; the avgiftstak warning uses 12 × S + B. The month
+    weights shown (ISK Jan–Mar 100 %, Apr–Jun 75 %, Jul–Sep 50 %, Oct–Dec 25 %; KF Jan–Jun 100 %, Jul–Dec 50 %) follow from the
+    two bases. Checked against an independent script (62 000 / 2 000 / bonus 50 000 in March, 2027, 20 y: 2 110 170 / KF 1 378 979)
   - value after tax = value × (1 − payout tax). Payout tax `lvPay` = ONE choice (segmented control): "mun" (municipal only,
     default; Excel: × 0,7) or "state" (municipal + 20 %). Until Dec 2026 both could be on at once (two lines) — owner asked for one
   - break-even (`lvBreak` → `lvCross`, generic sign-change finder): every sign change of (salary exchange − form) over `MAX_YEARS`,
@@ -676,8 +693,77 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     break-even table, horizon table, year table with CSV/Excel (`lvCols`), note
   Checked against the Excel (2026, 58 100 kr, 2 000 kr, 30 %, 6,5 % − 0,5 %): 30 years 1 350 000 vs ISK 920 000 (Excel 1 395 000 /
   942 000, yearly deposits in advance; the ratio agrees). Verify every December: `RULES[y].slrAvg` (Skatteverket SKV A <y>:1;
-  2027's 2,70 % is an ESTIMATE, `slrAvgEst`, replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
-  `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html and Pensionskompassen_offline.html — replace all three)
+  2027's 2,88 % is an ESTIMATE, `slrAvgEst` — the owner set it to the SLR of 30 Nov 2026, saying the 2026 average was at the same level; replace it in January 2027), `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`,
+  `KOMMUNALSKATT_2026` (same table as Income Pension Timing.html, Pensionskompassen_offline.html and Salary Exchange vs ISK and KF.html — replace all four)
+
+### Salary Exchange vs ISK and KF.html — salary exchange vs ISK and kapitalförsäkring
+
+Standalone version of the Löneväxling tab above, same UI, SV/EN toggle and Pensionslyft header. Since Dec 2026 (owner's
+12-point list) it has gone further than the tab — the items below marked (standalone) are NOT in the master tab / SEB copy
+yet; port them by hand if asked. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
+incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
+the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone, no new options and the same
+return the values equal the tab's (at 7 %: LV 675 768, ISK 464 572). Default return here is 6,5 % (owner, Dec 2026:
+Pensionsmyndigheten's prognosis standard; the tab keeps 7 %, shared with the Sparkalkyl): LV 638 840, ISK 439 750.
+Figures quoted further down for this file were taken at 7 %.
+- (standalone) Forms: chips "Jämför med" (`.formchip`, `state.forms`, ISK only at the start, at least one); `KINDS` are always
+  simulated, `FORMS()` = the chosen ones drive display; `bestAt` = best chosen form. Depå sliders (`div`, `fundShare`) show only
+  with depå chosen. The ISK/KF card (`renderIk`) always shows both plus a salary exchange column (base = value on 1 Jan,
+  `c.lv[j].opening`; total yield tax `cumTax`)
+- (standalone) `lvParts` = seven exact rows from separate cached runs `c.ser(name)` ("lvn"/"lvnnf"/"lvg" = the insurance fed
+  net / net without fees / gross, "lvnnffri" = net without fees with the pension yield tax only on the 1 Jan value above the
+  tax-free level (`lvFriLike`, `other` uses the level first), "nf:k" = the form without fees): fees, fri = lvnnf − lvnnffri (yield
+  tax on capital up to 300 000 kr: ISK/KF pay 0, the insurance 15 % × SLR; 0 for fondkonto/depå), ytax = lvnnffri − nf (tax on
+  capital above the level; fondkonto/depå: all of it incl. dividend/sale tax), taxIn = lvg − lvn (income tax avoided, grown),
+  uplift = lv − lvg, payout = −lv × payout tax. Owner's case 1 000 kr/month, 0 % kommunal, 0 % return, 5 % uplift, 1 year:
+  taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up), both yield tax rows 0. An earlier
+  version split fri/ytax against an ISK WITHOUT the level, which showed −63 / +63 when nobody paid tax; the owner found it confusing.
+  Defaults (6,5 %, 20 y): up to 300 000 −17 171, above +2 624. Header "Löneväxling jämfört mot"
+- (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
+  (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
+  field's blur still lands)
+- (standalone) Fixed fees: `lvFixed` and `kfFixed` (kr/yr, monthly ÷ 12), indexed by `feeIndexRate` %/yr when `feeIndex`
+  (`fixedAt(p, base, y)`, default 2 %). `payYears` (0 = whole horizon, `paying(p, y)`): deposits/premiums only the first N years
+- (standalone) Payout card `#wd` (`wdEnd`/`wdSolve`/`wdAll`/`renderWd`): capital at the horizon drawn monthly (start of month)
+  over N years to 0 by bisection, return/fees/yield tax continue (`slrMean`); LV × (1 − payout tax); ISK/KF base as while
+  saving, fri applies; fondkonto/depå approximation (sale tax on the whole value at the horizon, then yearly tax on 1 Jan value).
+  Rows 5–30 y + own `wdYears`; chart 5–40 y via `draw` with `p.ids`
+- (standalone) Explanations fold (`fold`, `hintBox`, `foldNote` on the note's h3 sections; open state in `foldOpen` via a
+  document-level `toggle` listener). Warnings in the flow card stay visible. Horizon card renamed "Kapitalvärde efter skatt vid
+  olika horisonter"; the matrix sub-text says the amounts are the total difference after N years
+- (standalone, owner Dec 2026) The "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`) was removed; the bullets about it below
+  describe the earlier version. The year table and CSV still carry each form's capital base
+- (standalone, owner Dec 2026) The horizon table has no "Avstått brutto/netto" columns and there is no Break-even card; break-even
+  still shows in the verdict, the difference tile and the chart's vertical marks (the year table and CSV keep the given-up totals)
+- The bonus exchange (`lvBonus`, `lvBonusMonth`) as in the tab; here also in the "Skatt nu eller skatt sen?" rows (bandMode forces the bonus
+  band too, the mix row is per year) and the ISK card (`simulate` rows carry `depH1` / `depH2`, so the KF worked example uses the real
+  half-year premiums; a bullet gives the bonus month's weight on ISK and KF)
+- One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the fixed fee per contract (`lvFixed`), the KF extra fee (`extra_kf`) and the tax-free
+  level field (`fri`, `useFri`) under More settings
+- Verdict, tiles and the "Vad skillnaden består av" breakdown compare with the BETTER of ISK and KF at the horizon (`bestAt`);
+  the breakdown table shows both
+- Recommended amount (`lvRecommended`, line under the amount, "Använd" button) = salary − max(brytpunkt, avgiftstak), floored
+  to 100 kr: all of it saves state tax AND the salary stays above the public pension ceiling. 2027 under 67: the tak
+  (58 239) is above the brytpunkt (56 483), so the tak binds; 66+/67+ the brytpunkt binds
+- "Skatt nu eller skatt sen?" (`renderMatrix`, `#mx`): rows = tax when exchanging (`lvCalc(..., bandMode)` "low" = none of the
+  exchange above the brytpunkt, "high" = all of it, plus the user's own mix as a middle row when partly above), columns = the
+  two payout taxes; cell = difference after tax at the horizon vs the better of ISK/KF + the break-even against it. The
+  user's cell is outlined (`.me`); clicking a cell sets `lvPay`. Replaced a salary × horizon table, whose rows were almost all
+  identical (the salary only matters through the band above the brytpunkt). Stacked layout ≤ 519 px
+- "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`): the owner asked why ISK and KF looked the same. They ARE simulated
+  with different bases (ISK quarterly values + deposits / 4, KF 1 Jan + H1 premiums + ½ H2), but with monthly saving the two
+  effects pull in opposite directions (deposits count ~62,5 % on ISK vs 75 % in KF; the year's growth counts on ISK, only the
+  year after in KF), and below the 300 000 kr level neither pays tax. Defaults: year-1 base 7 237 vs 8 572 kr, first tax year
+  16 vs 17, total tax after 20 y 3 791 vs 3 419 kr. The card shows the base in the last year and the total tax per horizon plus
+  those sentences with live numbers; the year table has both bases
+  The owner then asked why the card's amounts differ from "Efter skatt vid olika horisonter": the card shows the
+  kapitalunderlag (what the tax is charged on), the horizon table the value on 31 December. A bullet says so and works the KF
+  base out for the first horizon (1 Jan value + ½ + ¼ of the year's premiums; the three parts are rounded by largest remainder
+  so they add up to the base in the table — plain rounding was 1 kr off now and then)
+- CSV/Excel of the year table (`lonevaxling-isk-kf-<year>-<n>ar.csv`)
+- Not on pensionslyft.se yet: adding it needs `scripts/lib/apps.mjs` in Pensionslyft and the `paths` of
+  `notify-pensionslyft-apps.yml`. Verify every December: the same items as the Löneväxling tab (`RULES` incl. `slrAvg`
+  estimate, `ibb`, `bp`, `bpOld`, `oldAge`, `AG_PCT`, `SLP_PCT`, `KOMMUNALSKATT_2026`)
 
 ### Savings Account Comparison SEB.html — generated, never edited by hand
 
@@ -740,7 +826,7 @@ bridge" (break-even table + withdrawal-rate table), made Swedish and tax-aware.
 - Not modelled: bostadstillägg, partial withdrawal, work after `R`, PGB, residence years < 40; garantipension and
   inkomstpensionstillägg only in `tm` mode
 - Verify every December: `PBB`, `IBB`, `SKIKT`, `KOMMUNALSKATT_2026` (copied from Pensionskompassen_offline.html —
-  replace it there, here and in Savings Account Comparison.html), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
+  replace it there, here, in Savings Account Comparison.html and in Salary Exchange vs ISK and KF.html), `xAge`, `ISK_FRI_DEFAULT`, `SLR_DEFAULT`, the e65 chip values, the copied engine block and the 2026+
   levels in `gpAmount` / `iptAmount`.
 - On pensionslyft.se as "Inkomstpension tidigt eller sent?" (`/inkomstpension-tidigt-eller-sent`, `/en/income-pension-timing`,
   slug `inkomstpension` in Pensionslyft's `scripts/lib/apps.mjs`); a change on `main` is picked up by `apps.yml` (see Publishing below)
