@@ -217,8 +217,9 @@ h2 + details.fold { margin: -6px 0 12px; }
 <script>
 (() => {
   // ─── Tax rules ──────────────────────────────────────────────────────────
-  // The same rules and the same engine as the Löneväxling tab of "Savings Account Comparison.html" (`simulate` for ISK/KF,
-  // `simulateLv`, `lvCalc`, `lvParts`, `lvCross`). Keep the two files in step by hand. Verify every December:
+  // This page is the MASTER of the Löneväxling tab of "Savings Account Comparison.html": after any change here run
+  // tools/sync_lv_tab.py (copies the engine and the UI into the tab) and tools/make_seb_savings.py. The rules below are NOT
+  // copied — the tab uses the savings page's own RULES / constants, so change both. Verify every December:
   //   slr      = statslåneränta 30 November the year before (Riksgälden) → ISK/KF schablonränta max(SLR + 1, 1,25 %) × 30 %
   //   fri      = skattefri grundnivå for ISK + KF together (150 000 kr 2025, 300 000 kr from 2026)
   //   slrAvg   = genomsnittlig statslåneränta of the year BEFORE (Skatteverket SKV A <year>:1), pension insurance yield tax
@@ -413,7 +414,7 @@ h2 + details.fold { margin: -6px 0 12px; }
     wdYears: 25,                        // own payout time in the payout table
     // salary before the exchange, exchanged amount per month (gross), age group for the brytpunkt, kommunalskatt,
     // employer uplift, extra pension insurance fee, average SLR for the first year, payout tax (one), chart
-    lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0, lvFixed: 0,
+    lvSalary: 62000, lvAmount: 1000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0, lvFixed: 0,
     lvSlrAvg: SLR_LV_DEFAULT, lvPay: "mun", chart: "net",
     lvBonus: 0, lvBonusMonth: 2   // bonus exchanged once a year (gross, kr) and the month it is paid in (0 = January)
   };
