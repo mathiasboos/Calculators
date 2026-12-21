@@ -702,8 +702,10 @@ Standalone version of the Löneväxling tab above, same UI, SV/EN toggle and Pen
 12-point list) it has gone further than the tab — the items below marked (standalone) are NOT in the master tab / SEB copy
 yet; port them by hand if asked. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
 incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
-the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone and no new options the values
-equal the tab's (defaults: LV 675 768, ISK 464 572).
+the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone, no new options and the same
+return the values equal the tab's (at 7 %: LV 675 768, ISK 464 572). Default return here is 6,5 % (owner, Dec 2026:
+Pensionsmyndigheten's prognosis standard; the tab keeps 7 %, shared with the Sparkalkyl): LV 638 840, ISK 439 750.
+Figures quoted further down for this file were taken at 7 %.
 - (standalone) Forms: chips "Jämför med" (`.formchip`, `state.forms`, ISK only at the start, at least one); `KINDS` are always
   simulated, `FORMS()` = the chosen ones drive display; `bestAt` = best chosen form. Depå sliders (`div`, `fundShare`) show only
   with depå chosen. The ISK/KF card (`renderIk`) always shows both plus a salary exchange column (base = value on 1 Jan,

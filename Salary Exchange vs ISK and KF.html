@@ -403,7 +403,7 @@ h2 + details.fold { margin: -6px 0 12px; }
 
   // ─── State ────────────────────────────────────────────────────────────────
   var state = {
-    taxYear: 2027, years: 20, ret: 7, fee: 0.3, slrMean: 2.5, lvSlrFirst: SLR_LV_DEFAULT,
+    taxYear: 2027, years: 20, ret: 6.5, fee: 0.3, slrMean: 2.5, lvSlrFirst: SLR_LV_DEFAULT,
     useFri: true, fri: FRI_NOW, other: 0, extra_isk: 0, extra_kf: 0, kfFixed: 0, div: 3, fundShare: 0,
     forms: { isk: true, kf: false, fond: false, depa: false },   // compared saving forms (ISK from the start, at least one)
     feeIndex: false, feeIndexRate: 2,   // fixed fees follow the prisbasbelopp: + x % a year
@@ -624,7 +624,7 @@ h2 + details.fold { margin: -6px 0 12px; }
           '<div class="num"><input id="payYears" type="text" inputmode="numeric" autocomplete="off" aria-label="' + tr("Antal år med inbetalningar", "Number of years with payments") + '" /><span>' + tr("år", "yrs") + "</span></div></div>" +
           hintBox("payYears-hint") + "</div>" +
         slider("ret", tr("Förväntad avkastning", "Expected return"), "ret", 0, 12, 0.1, null,
-          tr("Före avgift och skatt, samma i pensionsförsäkringen och i alla sparformer.", "Before fees and tax, the same in the pension insurance and in every saving form.")) +
+          tr("Före avgift och skatt, samma i pensionsförsäkringen och i alla sparformer. Förval 6,5 % enligt Pensionsmyndighetens prognosstandard.", "Before fees and tax, the same in the pension insurance and in every saving form. Default 6.5% as in the Swedish Pensions Agency's forecast standard.")) +
         slider("fee", tr("Årlig avgift", "Annual fee"), "fee", 0, 2.5, 0.05, null,
           tr("Fondavgift, samma för alla. Extra och fasta avgifter för pensionsförsäkringen och kapitalförsäkringen under Fler inställningar.", "Fund fee, the same for all. Extra and fixed fees for the pension insurance and endowment insurance under More settings.")) +
         '<details class="more" id="more"' + (moreOpen ? " open" : "") + "><summary>" + tr("Fler inställningar", "More settings") + '</summary><div class="inner">' +
