@@ -711,10 +711,14 @@ Figures quoted further down for this file were taken at 7 %.
   with depå chosen. The ISK/KF card (`renderIk`) always shows both plus a salary exchange column (base = value on 1 Jan,
   `c.lv[j].opening`; total yield tax `cumTax`)
 - (standalone) `lvParts` = seven exact rows from separate cached runs `c.ser(name)` ("lvn"/"lvnnf"/"lvg" = the insurance fed
-  net / net without fees / gross, "nf:k"/"nfnofri:k" = the form without fees / and without the tax-free level): fees, fri
-  (tax-free level), ytax (the rest of the yield tax, incl. dividend/sale tax), taxIn = lvg − lvn (income tax avoided, grown),
+  net / net without fees / gross, "lvnnffri" = net without fees with the pension yield tax only on the 1 Jan value above the
+  tax-free level (`lvFriLike`, `other` uses the level first), "nf:k" = the form without fees): fees, fri = lvnnf − lvnnffri (yield
+  tax on capital up to 300 000 kr: ISK/KF pay 0, the insurance 15 % × SLR; 0 for fondkonto/depå), ytax = lvnnffri − nf (tax on
+  capital above the level; fondkonto/depå: all of it incl. dividend/sale tax), taxIn = lvg − lvn (income tax avoided, grown),
   uplift = lv − lvg, payout = −lv × payout tax. Owner's case 1 000 kr/month, 0 % kommunal, 0 % return, 5 % uplift, 1 year:
-  taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up). Header "Löneväxling jämfört mot"
+  taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up), both yield tax rows 0. An earlier
+  version split fri/ytax against an ISK WITHOUT the level, which showed −63 / +63 when nobody paid tax; the owner found it confusing.
+  Defaults (6,5 %, 20 y): up to 300 000 −17 171, above +2 624. Header "Löneväxling jämfört mot"
 - (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
   (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
   field's blur still lands)
