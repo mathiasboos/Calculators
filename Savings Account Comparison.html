@@ -322,12 +322,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   }
 
   // The salary exchange's pension insurance, month by month like simulate(): the premium (exchanged amount × (1 + employer
-  // uplift)) at the start of each month, the fee monthly, the yield tax at year end on the value on 1 January (a pension
+  // uplift)) at the start of each month, the fee monthly (percentage + the fixed fee per contract ÷ 12), the yield tax at year end on the value on 1 January (a pension
   // insurance counts no premiums in the base). First year: the official average SLR of the year before, later years `slrMean`.
   function simulateLv(p, years) {
     var pm = Math.pow(1 + p.ret / 100, 1 / 12);
     var feeYear = Math.min(0.99, (p.fee + p.extra_lv) / 100), feeM = 1 - Math.pow(1 - feeYear, 1 / 12);
-    var prem = p.lvPremium, gross = p.lvGross;
+    var prem = p.lvPremium, gross = p.lvGross, fixM = Math.max(0, p.lvFixed || 0) / 12;   // fixed fee per contract, kr per year, taken monthly
     var V = 0, cumPrem = 0, cumGross = 0, cumTax = 0, cumFee = 0, cumGrowth = 0, rows = [];
     for (var y = 1; y <= years; y++) {
       var slrA = y === 1 ? p.lvSlrAvg : p.slrMean, rate = Math.max(slrA, P_SLR_MIN) * P_TAX;
@@ -336,6 +336,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         V += prem;
         var g = V * (pm - 1); V += g; growth += g;
         var f = V * feeM; V -= f; fees += f;
+        var fx = Math.min(fixM, V); V -= fx; fees += fx;
       }
       var tax = Math.min(opening * rate / 100, V);
       V -= tax;
@@ -394,7 +395,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     taxForms: { isk: true, kf: false, fond: false, depa: false }, // the saving forms in the tax comparison
     // salary exchange: monthly salary before the exchange, exchanged amount per month, age group for the brytpunkt,
     // kommunalskatt, employer uplift, extra pension insurance fee, average SLR for the first year, compared forms and the payout tax (one)
-    lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0,
+    lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0, lvFixed: 0,
     lvSlrAvg: RULES[2027].slrAvg, lvForms: { isk: true, kf: true, fond: false, depa: false }, lvPay: "mun", lvChart: "net",
     // "calc" = savings calculator, "tax" = tax comparison, "lv" = salary exchange
     page: /^#(skatt|tax)/.test(location.hash) ? "tax" : /^#(lonevaxling|l%C3%B6nev%C3%A4xling|löneväxling|salary)/i.test(location.hash) ? "lv" : "calc"
@@ -542,6 +543,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
           '<p class="groupttl">' + tr("Pensionsförsäkringen", "The pension insurance") + "</p>" +
           slider("lv-extra", tr("Extra årlig avgift, pensionsförsäkring", "Extra annual fee, pension insurance"), "extra_lv", 0, 1.5, 0.05, null,
             tr("Försäkringsavgift utöver fondavgiften, t.ex. kapital- eller premieavgift omräknad till procent per år.", "Insurance fee on top of the fund fee, e.g. a capital or premium fee expressed as a percentage per year.")) +
+          amountField("lv-fixed", tr("Fast avgift per år, pensionsförsäkring", "Fixed fee per year, pension insurance"), "lvFixed", 10, "", "lv-fixed-hint") +
           slider("lv-slrAvg", tr("Genomsnittlig statslåneränta, året före", "Average government borrowing rate, the year before"), "lvSlrAvg", 0, 6, 0.01, "lv-slrAvg-hint") +
           '<p class="groupttl">' + tr("ISK och kapitalförsäkring", "ISK and endowment insurance") + "</p>" +
           slider("lv-slrFirst", tr("Statslåneränta 30 november, året före", "Government borrowing rate on 30 November, the year before"), "slrFirst", 0, 6, 0.01, "lv-slrFirst-hint") +
@@ -1213,7 +1215,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     return { first: first, cross: cross };
   }
   // The difference after year i split in three (they add up to lvNetAt − the form's value after tax). g = the insurance's
-  // value per krona of premium, linear in the premium:
+  // value per krona of premium (linear in the premium, except for the fixed fee, which g then spreads per krona; the
+  // three parts still add up exactly):
   //   yield = the insurance fed with the same NET money as the form, no top-up, no payout tax, minus the form (yield tax,
   //           tax-free level, fees, and for fondkonto/depå the sale tax)
   //   uplift = the employer's top-up on that net money;  tax = value × (marginal tax when exchanging − tax on payout)
@@ -1306,6 +1309,13 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("lv-slrMean-hint").textContent = tr(
       "Från år 2 (" + (s.taxYear + 1) + "): pensionsförsäkring " + pc(Math.max(s.slrMean, P_SLR_MIN) * P_TAX, 3) + ", ISK och KF " + pc(schablonRate(s.slrMean) * TAX_RATE, 3) + " av underlaget.",
       "From year 2 (" + (s.taxYear + 1) + "): pension insurance " + pc(Math.max(s.slrMean, P_SLR_MIN) * P_TAX, 3) + ", ISK and KF " + pc(schablonRate(s.slrMean) * TAX_RATE, 3) + " of the base.");
+    (function () {   // fixed fee: how heavy it is against a year's premiums (it weighs more the smaller the exchange)
+      var premY = 12 * Math.max(0, Math.min(s.lvAmount, s.lvSalary)) * (1 + s.lvUplift / 100), fx = Math.max(0, s.lvFixed || 0);
+      $("lv-fixed-hint").textContent = tr("Avgift i kronor per år och försäkring (kontrakt), utöver den procentuella avgiften. Dras månadsvis från försäkringens värde." +
+          (fx > 0 && premY > 0 ? " " + formatSek(fx) + " är " + pc(fx / premY * 100) + " av ett års premier (" + formatSek(premY) + ") – en fast avgift väger tyngre ju mindre du växlar." : ""),
+        "A fee in kronor per year and insurance (contract), on top of the percentage fee. Taken monthly from the insurance's value." +
+          (fx > 0 && premY > 0 ? " " + formatSek(fx) + " is " + pc(fx / premY * 100) + " of a year's premiums (" + formatSek(premY) + ") – a fixed fee weighs more the less you exchange." : ""));
+    })();
     $("lv-other-hint").textContent = tr(
       "Kapital du redan har på ISK/KF använder den skattefria nivån (" + formatSek(friFor(s, s.taxYear)) + ") först. Har du redan mer än så betalar allt nytt ISK/KF-sparande skatt från första kronan, och löneväxlingen blir bättre tidigare.",
       "Capital you already hold on ISK/KF uses the tax-free level (" + formatSek(friFor(s, s.taxYear)) + ") first. If you already hold more than that, all new ISK/KF saving is taxed from the first krona, and salary exchange wins sooner.");
@@ -1526,7 +1536,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<h3>Skatt vid uttag</h3><p>Pensionen beskattas som inkomst. Jämförelsen räknar hela värdet med en skattesats, som om det tas ut när horisonten är slut: bara kommunalskatt (om din inkomst som pensionär ligger under brytpunkten) eller kommunalskatt + 20 % statlig skatt (över brytpunkten). Som pensionär har du fyllt " + oa + " och får förhöjt grundavdrag, så brytpunkten är högre: " + m(RULES[s.taxYear].bpOld) + " per år " + s.taxYear + ". ISK och kapitalförsäkring har ingen skatt vid uttag.</p>" +
       "<h3>Break-even</h3><p>Break-even är året då löneväxlingen efter skatt vid uttag går om sparandet efter skatt, eller tvärtom. Vem som leder från början avgör påslaget och skillnaden mellan skatten nu och vid uttag; därefter avgör avkastningsskatten. Sparar du med " + pc(s.lvMun + STATE_TAX, 0) + " marginalskatt och tar ut med " + pc(s.lvMun, 0) + " får löneväxlingen ett stort försprång direkt. Sparar du med " + pc(s.lvMun, 0) + " och tar ut med " + pc(s.lvMun + STATE_TAX, 0) + " tar det mycket lång tid innan den lägre avkastningsskatten tar igen skillnaden.</p>" +
       "<h3>Lön över avgiftstaket</h3><p>Rekommendationen är att lönen efter löneväxlingen ligger över taket för allmän pension, 8,07 inkomstbasbelopp per år, i månaden " + esc(taks) + ". Under taket minskar den allmänna pensionen, och tjänstepension och ersättningar som sjukpenning, föräldrapenning och a-kassa kan räknas på den lägre lönen. Det ingår inte i beräkningen.</p>" +
-      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla alternativ och samma fondavgift. Pensionsförsäkringen kan få en extra avgift under Fler inställningar.</li><li>Premien och det privata sparandet sätts in i början av varje månad. Skatterna dras vid årets slut.</li><li>Lön, brytpunkt, avgiftstak och skattesatser hålls oförändrade. Första året räknas med de fastställda räntorna, senare år med ditt antagna snitt.</li><li>Pensionsförsäkringens värde efter skatt = värdet × (1 − skattesatsen vid uttag). I verkligheten betalas pensionen ut under minst 5 år och fortsätter växa med den lägre avkastningsskatten under tiden, vilket gynnar löneväxlingen något.</li><li>Jobbskatteavdrag och grundavdrag antas inte ändras av löneväxlingen. Det stämmer för löner över ungefär 40 000 kr i månaden för den som är under " + oa + " år.</li></ul>",
+      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla alternativ och samma fondavgift. Pensionsförsäkringen kan få en extra avgift under Fler inställningar, även en fast avgift i kronor per år.</li><li>Premien och det privata sparandet sätts in i början av varje månad. Skatterna dras vid årets slut.</li><li>Lön, brytpunkt, avgiftstak och skattesatser hålls oförändrade. Första året räknas med de fastställda räntorna, senare år med ditt antagna snitt.</li><li>Pensionsförsäkringens värde efter skatt = värdet × (1 − skattesatsen vid uttag). I verkligheten betalas pensionen ut under minst 5 år och fortsätter växa med den lägre avkastningsskatten under tiden, vilket gynnar löneväxlingen något.</li><li>Jobbskatteavdrag och grundavdrag antas inte ändras av löneväxlingen. Det stämmer för löner över ungefär 40 000 kr i månaden för den som är under " + oa + " år.</li></ul>",
       "<h2>How salary exchange is calculated</h2>" +
       "<h3>Salary exchange</h3><p>You give up gross salary and your employer pays the money as a premium into a pension insurance. On salary the employer pays employer contributions of " + pc(AG_PCT) + ", on pension premiums special payroll tax of " + pc(SLP_PCT) + ". At the same cost the premium becomes the amount × " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + ", i.e. " + pc(LV_UPLIFT) + " more. Not every employer gives the whole top-up – change it if yours gives less.</p>" +
       "<h3>Tax when you save</h3><p>The salary falls by the exchanged amount, but the net salary only by the amount less the tax on it. That is the money you could otherwise save on an ISK or in endowment insurance. The tax is the municipal tax plus 20% state tax on the part of the salary above the brytpunkt. Brytpunkt per month, under / from (age at the start of the year): " + esc(bps) + ".</p>" +
@@ -1535,7 +1545,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<h3>Tax on payout</h3><p>The pension is taxed as income. The comparison taxes the whole value at one rate, as if it were withdrawn at the end of the horizon: municipal tax only (if your income as a pensioner is below the brytpunkt) or municipal tax + 20% state tax (above it). As a pensioner you have turned " + oa + " and get a higher basic deduction, so the brytpunkt is higher: " + m(RULES[s.taxYear].bpOld) + " a year in " + s.taxYear + ". ISK and endowment insurance have no tax on withdrawal.</p>" +
       "<h3>Break-even</h3><p>Break-even is the year salary exchange after the payout tax overtakes the saving after tax, or the other way round. Who leads at the start depends on the top-up and on the difference between the tax now and on payout; after that the yield tax decides. If you save at a " + pc(s.lvMun + STATE_TAX, 0) + " marginal tax and withdraw at " + pc(s.lvMun, 0) + ", salary exchange gets a large lead at once. If you save at " + pc(s.lvMun, 0) + " and withdraw at " + pc(s.lvMun + STATE_TAX, 0) + ", it takes a very long time before the lower yield tax makes up the difference.</p>" +
       "<h3>Salary above the pension ceiling</h3><p>The recommendation is a salary after the exchange above the ceiling for the public pension, 8.07 income base amounts a year, per month " + esc(taks) + ". Below it the public pension falls, and the occupational pension and benefits such as sickness, parental and unemployment benefit may be based on the lower salary. This is not part of the calculation.</p>" +
-      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every alternative and the same fund fee. The pension insurance can get an extra fee under More settings.</li><li>The premium and the private saving are paid in at the start of each month. Taxes are taken at year end.</li><li>Salary, brytpunkt, pension ceiling and tax rates are held unchanged. The first year uses the fixed rates, later years your assumed average.</li><li>The pension insurance's value after tax = the value × (1 − the payout tax rate). In reality the pension is paid out over at least 5 years and keeps growing with the lower yield tax meanwhile, which favours salary exchange a little.</li><li>The job tax credit and basic deduction are assumed not to change with the exchange. That holds for salaries above about SEK 40,000 a month for those under " + oa + ".</li></ul>");
+      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every alternative and the same fund fee. The pension insurance can get an extra fee under More settings, also a fixed fee in kronor per year.</li><li>The premium and the private saving are paid in at the start of each month. Taxes are taken at year end.</li><li>Salary, brytpunkt, pension ceiling and tax rates are held unchanged. The first year uses the fixed rates, later years your assumed average.</li><li>The pension insurance's value after tax = the value × (1 − the payout tax rate). In reality the pension is paid out over at least 5 years and keeps growing with the lower yield tax meanwhile, which favours salary exchange a little.</li><li>The job tax credit and basic deduction are assumed not to change with the exchange. That holds for salaries above about SEK 40,000 a month for those under " + oa + ".</li></ul>");
   }
 
   // ─── Input sync and events ────────────────────────────────────────────────
