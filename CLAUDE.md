@@ -731,6 +731,8 @@ Figures quoted further down for this file were taken at 7 %.
 - (standalone) Explanations fold (`fold`, `hintBox`, `foldNote` on the note's h3 sections; open state in `foldOpen` via a
   document-level `toggle` listener). Warnings in the flow card stay visible. Horizon card renamed "Kapitalvärde efter skatt vid
   olika horisonter"; the matrix sub-text says the amounts are the total difference after N years
+- (standalone, owner Dec 2026) The "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`) was removed; the bullets about it below
+  describe the earlier version. The year table and CSV still carry each form's capital base
 - (standalone, owner Dec 2026) The horizon table has no "Avstått brutto/netto" columns and there is no Break-even card; break-even
   still shows in the verdict, the difference tile and the chart's vertical marks (the year table and CSV keep the given-up totals)
 - The bonus exchange (`lvBonus`, `lvBonusMonth`) as in the tab; here also in the "Skatt nu eller skatt sen?" rows (bandMode forces the bonus
