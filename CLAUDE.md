@@ -669,6 +669,15 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
     only while it sits on the old year's official value. With the defaults nothing moves: the insurance is empty on 1 January
     of year 1 and the ISK/KF base is under the tax-free level
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
+  - Bonusväxling (owner, Dec 2026): `lvBonus` = a bonus exchanged once a year (gross, default 0 = off) paid at the start of month
+    `lvBonusMonth` (0 = January, default 2 = March; select shown only while the bonus is > 0). It sits on top of the yearly salary:
+    the income given up is [12 × (S − X), 12 × S + B], so the bonus's state-tax band is the part of [12 × S, 12 × S + B] above the
+    yearly brytpunkt (`bandB`). Premium B × (1 + uplift) into `simulateLv` (`lvBonusPrem`) and the net bonus into `simulate`
+    (`lvBonusNet`, only set on the alternative's copy, so the Sparkalkyl is untouched) in that month. `lvCalc` also returns the
+    yearly totals `grossY` / `taxY` / `netY` / `premY` / `bandY` and `any` (X > 0 or B > 0); `lvParts` works on the yearly totals
+    so the three parts still add up exactly with the bonus's own marginal tax; the avgiftstak warning uses 12 × S + B. The month
+    weights shown (ISK Jan–Mar 100 %, Apr–Jun 75 %, Jul–Sep 50 %, Oct–Dec 25 %; KF Jan–Jun 100 %, Jul–Dec 50 %) follow from the
+    two bases. Checked against an independent script (62 000 / 2 000 / bonus 50 000 in March, 2027, 20 y: 2 110 170 / KF 1 378 979)
   - value after tax = value × (1 − payout tax). Payout tax `lvPay` = ONE choice (segmented control): "mun" (municipal only,
     default; Excel: × 0,7) or "state" (municipal + 20 %). Until Dec 2026 both could be on at once (two lines) — owner asked for one
   - break-even (`lvBreak` → `lvCross`, generic sign-change finder): every sign change of (salary exchange − form) over `MAX_YEARS`,
@@ -694,6 +703,9 @@ toggle and Pensionslyft header. The engine is COPIED from "Savings Account Compa
 `RULES` (same fields), the lv constants incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvParts`, `lvCross`, `lvBeSentence`; `simulate` is a cut-down
 ISK/KF-only copy (`p.monthly` = the net salary given up, no lump sum). Checked against the tab: identical values for ISK, KF
 and salary exchange in three scenarios (defaults; 2026/66+/state payout/30 y; other 400 000, uplift 3 %, 5 %, Stockholm).
+- The bonus exchange (`lvBonus`, `lvBonusMonth`) as in the tab; here also in the "Skatt nu eller skatt sen?" rows (bandMode forces the bonus
+  band too, the mix row is per year) and the ISK card (`simulate` rows carry `depH1` / `depH2`, so the KF worked example uses the real
+  half-year premiums; a bullet gives the bonus month's weight on ISK and KF)
 - One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the fixed fee per contract (`lvFixed`), the KF extra fee (`extra_kf`) and the tax-free
   level field (`fri`, `useFri`) under More settings
 - Verdict, tiles and the "Vad skillnaden består av" breakdown compare with the BETTER of ISK and KF at the horizon (`bestAt`);

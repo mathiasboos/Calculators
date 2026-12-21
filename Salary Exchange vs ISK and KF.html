@@ -124,6 +124,7 @@ details.more .inner { display: grid; gap: 20px; margin-top: 16px; }
 footer { border-top: 1px solid var(--border); background: var(--muted); }
 footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; color: var(--muted-fg); }
 .lvflow h2 { font-size: 1.125rem; margin: 0 0 12px; font-weight: 600; letter-spacing: -0.02em; }
+.lvflow h3 { font-size: 0.9375rem; margin: 18px 0 10px; font-weight: 600; }
 .flow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
 .flow dt { color: var(--muted-fg); }
 .flow dd { margin: 0; text-align: right; font-weight: 600; white-space: nowrap; }
@@ -240,7 +241,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     return r && r.fri < FRI_NOW ? r.fri : p.fri;
   }
 
-  // ISK or KF, month by month: `monthly` saved at the start of each month, fee monthly, yield tax at year end.
+  // ISK or KF, month by month: `monthly` saved at the start of each month (plus the net bonus `lvBonusNet` once a year,
+  // at the start of month `lvBonusMonth`, 0 = January), fee monthly, yield tax at year end.
   // ISK base = (values on 1 Jan, 1 Apr, 1 Jul, 1 Oct + deposits during the year) / 4; KF base = value on 1 Jan + premiums
   // in the first half-year + half of those in the second. Other ISK/KF savings (`other`) use the tax-free level first.
   function simulate(p, kind, years) {
@@ -252,8 +254,9 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       var opening = V, dep = 0, depH1 = 0, depH2 = 0, growth = 0, fees = 0, qSum = 0;
       for (var m = 0; m < 12; m++) {
         if (m % 3 === 0) qSum += V;          // value at the start of each quarter
-        V += p.monthly; dep += p.monthly;
-        if (m < 6) depH1 += p.monthly; else depH2 += p.monthly;
+        var add = p.monthly + (p.lvBonusNet && m === p.lvBonusMonth ? p.lvBonusNet : 0);
+        V += add; dep += add;
+        if (m < 6) depH1 += add; else depH2 += add;
         var g = V * (pm - 1); V += g; growth += g;
         var f = V * feeM; V -= f; fees += f;
       }
@@ -262,33 +265,34 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       var tax = Math.min(taxable * sch / 100 * TAX_RATE, V);
       V -= tax;
       cumDep += dep; cumTax += tax; cumFee += fees; cumGrowth += growth;
-      rows.push({ year: y, cal: p.taxYear + y - 1, opening: opening, deposits: dep, growth: growth, fees: fees, base: base, rate: sch, tax: tax,
+      rows.push({ year: y, cal: p.taxYear + y - 1, opening: opening, deposits: dep, depH1: depH1, depH2: depH2, growth: growth, fees: fees, base: base, rate: sch, tax: tax,
         closing: V, net: V, cumDep: cumDep, cumTax: cumTax, cumFee: cumFee, cumGrowth: cumGrowth, totalTax: cumTax });
     }
     return rows;
   }
 
   // The salary exchange's pension insurance, month by month like simulate(): the premium (exchanged amount × (1 + employer
-  // uplift)) at the start of each month, the fee monthly (percentage + the fixed fee per contract ÷ 12), the yield tax at year end on the value on 1 January (a pension
+  // uplift)) at the start of each month, the bonus premium (`lvBonusPrem`) once a year at the start of month `lvBonusMonth`, the fee monthly (percentage + the fixed fee per contract ÷ 12), the yield tax at year end on the value on 1 January (a pension
   // insurance counts no premiums in the base). First year: the official average SLR of the year before, later years `slrMean`.
   function simulateLv(p, years) {
     var pm = Math.pow(1 + p.ret / 100, 1 / 12);
     var feeYear = Math.min(0.99, (p.fee + p.extra_lv) / 100), feeM = 1 - Math.pow(1 - feeYear, 1 / 12);
     var prem = p.lvPremium, gross = p.lvGross, fixM = Math.max(0, p.lvFixed || 0) / 12;   // fixed fee per contract, kr per year, taken monthly
+    var bPrem = p.lvBonusPrem || 0, bGross = p.lvBonusGross || 0, premY = 12 * prem + bPrem, grossY = 12 * gross + bGross;
     var V = 0, cumPrem = 0, cumGross = 0, cumTax = 0, cumFee = 0, cumGrowth = 0, rows = [];
     for (var y = 1; y <= years; y++) {
       var slrA = y === 1 ? p.lvSlrAvg : p.slrMean, rate = Math.max(slrA, P_SLR_MIN) * P_TAX;
       var opening = V, growth = 0, fees = 0;
       for (var m = 0; m < 12; m++) {
-        V += prem;
+        V += prem + (m === p.lvBonusMonth ? bPrem : 0);
         var g = V * (pm - 1); V += g; growth += g;
         var f = V * feeM; V -= f; fees += f;
         var fx = Math.min(fixM, V); V -= fx; fees += fx;
       }
       var tax = Math.min(opening * rate / 100, V);
       V -= tax;
-      cumPrem += 12 * prem; cumGross += 12 * gross; cumTax += tax; cumFee += fees; cumGrowth += growth;
-      rows.push({ year: y, cal: p.taxYear + y - 1, opening: opening, premiums: 12 * prem, growth: growth, fees: fees, rate: rate, tax: tax,
+      cumPrem += premY; cumGross += grossY; cumTax += tax; cumFee += fees; cumGrowth += growth;
+      rows.push({ year: y, cal: p.taxYear + y - 1, opening: opening, premiums: premY, growth: growth, fees: fees, rate: rate, tax: tax,
         closing: V, cumPrem: cumPrem, cumGross: cumGross, cumTax: cumTax, cumFee: cumFee, cumGrowth: cumGrowth });
     }
     return rows;
@@ -348,7 +352,12 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     // salary before the exchange, exchanged amount per month (gross), age group for the brytpunkt, kommunalskatt,
     // employer uplift, extra pension insurance fee, average SLR for the first year, payout tax (one), chart
     lvSalary: 62000, lvAmount: 2000, lvAge: "young", lvMun: MUN_DEFAULT, lvKommun: "", lvUplift: Math.round(LV_UPLIFT * 100) / 100, extra_lv: 0, lvFixed: 0,
-    lvSlrAvg: SLR_LV_DEFAULT, lvPay: "mun", chart: "net"
+    lvSlrAvg: SLR_LV_DEFAULT, lvPay: "mun", chart: "net",
+    lvBonus: 0, lvBonusMonth: 2   // bonus exchanged once a year (gross, kr) and the month it is paid in (0 = January)
+  };
+  var MONTHS = function () {
+    return lang === "en" ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+      : ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
   };
   var FORMS = function () {
     return [
@@ -367,19 +376,29 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   var PAY = function () { return PAY_ALL().filter(function (v) { return v.key === state.lvPay; })[0]; };
 
   // ─── Calculation ──────────────────────────────────────────────────────────
-  // One salary + exchanged amount → the pension insurance and the two alternatives (the NET salary given up, saved monthly).
-  // bandMode "low" / "high" forces none / all of the exchange above the brytpunkt (the "tax now or later" table).
+  // One salary + exchanged amount (+ a bonus exchanged once a year) → the pension insurance and the two alternatives (the NET
+  // salary given up, saved monthly, and the net bonus saved in its month). bandMode "low" / "high" forces none / all of the
+  // exchange and the bonus above the brytpunkt (the "tax now or later" table).
+  // The bonus sits on top of the yearly salary: the income given up is [12 × (S − X), 12 × S + B], the monthly part below,
+  // the bonus above, so the part of the bonus above the yearly brytpunkt is that of [12 × S, 12 × S + B].
   function lvCalc(S, Xin, years, bandMode) {
-    var s = state, r = RULES[s.taxYear], old = s.lvAge === "old";
+    var s = state, r = RULES[s.taxYear], old = s.lvAge === "old", up = s.lvUplift / 100;
     var bp = (old ? r.bpOld : r.bp) / 12, tak = AVGIFTSTAK * r.ibb / 12;
     var X = Math.max(0, Math.min(Xin, S)), after = S - X;
     var band = bandMode === "low" ? 0 : bandMode === "high" ? X : Math.max(0, Math.min(X, S - bp));   // the part above the brytpunkt
     var taxNow = X * s.lvMun / 100 + band * STATE_TAX / 100, net = X - taxNow;
-    var prem = X * (1 + s.lvUplift / 100);
+    var prem = X * (1 + up);
+    var B = Math.max(0, s.lvBonus || 0);
+    var bandB = bandMode === "low" ? 0 : bandMode === "high" ? B : Math.max(0, Math.min(B, 12 * S + B - 12 * bp));
+    var taxB = B * s.lvMun / 100 + bandB * STATE_TAX / 100, netB = B - taxB, premB = B * (1 + up);
+    var grossY = 12 * X + B, taxY = 12 * taxNow + taxB;   // per year, salary + bonus
     var p = {}; for (var k in s) p[k] = s[k];
     p.lvPremium = prem; p.lvGross = X; p.monthly = net;
+    p.lvBonusPrem = premB; p.lvBonusGross = B; p.lvBonusNet = netB;
     p.slrFirst = s.lvSlrFirst;   // ISK/KF first-year SLR of this comparison (own key, default SLR_LV_DEFAULT)
     return { r: r, old: old, bp: bp, tak: tak, S: S, X: X, after: after, band: band, taxNow: taxNow, net: net, prem: prem,
+      B: B, bandB: bandB, taxB: taxB, netB: netB, premB: premB, any: X > 0 || B > 0,
+      grossY: grossY, taxY: taxY, netY: grossY - taxY, premY: grossY * (1 + up), bandY: 12 * band + bandB,
       lv: simulateLv(p, years), alt: { isk: simulate(p, "isk", years), kf: simulate(p, "kf", years) } };
   }
   // Recommended largest exchange: all of it above the brytpunkt (so it saves state tax too) and the salary after the
@@ -407,13 +426,13 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   }
   // The difference after year i split in three (they add up to lvNetAt − the form's value after tax). g = the insurance's
   // value per krona of premium (linear in the premium, except for the fixed fee, which g then spreads per krona; the
-  // three parts still add up exactly):
+  // three parts still add up exactly). Per year, so a bonus counts with its own marginal tax:
   //   yield = the insurance fed with the same NET money as the form, no top-up, no payout tax, minus the form (yield tax,
   //           tax-free level, fees);  uplift = the employer's top-up on that net money;
   //   tax = value × (marginal tax when exchanging − tax on payout)
   function lvParts(c, v, k, i) {
-    var lr = c.lv[i], g = c.prem > 0 ? lr.closing / c.prem : 0, tIn = c.X > 0 ? c.taxNow / c.X : 0;
-    var y = g * c.net - c.alt[k][i].net, u = g * c.net * state.lvUplift / 100, t = lr.closing * (tIn - v.rate / 100);
+    var lr = c.lv[i], g = c.premY > 0 ? lr.closing / c.premY : 0, tIn = c.grossY > 0 ? c.taxY / c.grossY : 0;
+    var y = g * c.netY - c.alt[k][i].net, u = g * c.netY * state.lvUplift / 100, t = lr.closing * (tIn - v.rate / 100);
     return { yield: y, uplift: u, tax: t, total: y + u + t, tIn: tIn };
   }
   function lvBeSentence(be, fname, n) {
@@ -469,6 +488,10 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
           seg("taxYear", Object.keys(RULES).map(function (y) { return [Number(y), y]; }), "full") + '<p class="hint" id="year-hint"></p></div>' +
         amountField("salary", tr("Månadslön före löneväxling", "Monthly salary before the exchange"), "lvSalary", 1000, "salary-hint") +
         amountField("amount", tr("Löneväxling per månad (brutto)", "Salary exchanged per month (gross)"), "lvAmount", 100, "amount-hint", '<p class="hint rec" id="rec"></p>') +
+        amountField("bonus", tr("Bonusväxling per år (brutto)", "Bonus exchanged per year (gross)"), "lvBonus", 1000, "bonus-hint") +
+        '<div class="field" id="bonusMonth-field"><label for="bonusMonth">' + tr("Bonusen betalas ut i", "The bonus is paid in") + '</label><select id="bonusMonth">' +
+          MONTHS().map(function (mn, j) { return '<option value="' + j + '">' + cap1(mn) + "</option>"; }).join("") + "</select>" +
+          '<p class="hint" id="bonusMonth-hint"></p></div>' +
         '<div class="field"><div class="lab">' + tr("Ålder vid årets ingång", "Age at the start of the year") + "</div>" +
           seg("lvAge", [["young", ""], ["old", ""]], "full") + '<p class="hint" id="age-hint"></p></div>' +
         '<div class="field"><label for="kommun">' + tr("Kommun", "Municipality") + '</label><select id="kommun">' +
@@ -565,7 +588,25 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("amount-hint").textContent = c.X > 0
       ? tr("Marginalskatt " + pc(c.taxNow / c.X * 100) + ": du avstår " + formatSek(c.X) + " brutto men bara " + formatSek(c.net) + " netto. Det är " + formatSek(c.net) + " i månaden som sparas på ISK eller i kapitalförsäkringen i stället.",
            "Marginal tax " + pc(c.taxNow / c.X * 100) + ": you give up " + formatSek(c.X) + " gross but only " + formatSek(c.net) + " net. That is the " + formatSek(c.net) + " a month saved on the ISK or in endowment insurance instead.")
+      : c.B > 0 ? tr("Ingen löneväxling per månad – bara bonusen växlas.", "No salary exchanged per month – only the bonus is exchanged.")
       : tr("Ange ett belopp att löneväxla.", "Enter an amount to exchange.");
+    var mName = MONTHS()[s.lvBonusMonth], bpY = formatSek(Math.round(12 * c.bp)), salY = formatSek(12 * c.S);
+    $("bonus-hint").textContent = c.B > 0
+      ? tr("Marginalskatt " + pc(c.taxB / c.B * 100) + ": du avstår " + formatSek(c.B) + " brutto men bara " + formatSek(c.netB) + " netto, som sparas på ISK eller i kapitalförsäkringen i " + mName + " i stället. Till pensionsförsäkringen går " + formatSek(c.premB) + " med påslaget. " +
+          (c.bandB >= c.B - 0.5 ? "Ovanpå årslönen (" + salY + ") ligger hela bonusen över brytpunkten (" + bpY + " per år) och sparar även statlig skatt."
+            : c.bandB <= 0 ? "Ovanpå årslönen (" + salY + ") ligger ingen del av bonusen över brytpunkten (" + bpY + " per år), så du sparar bara kommunalskatt."
+            : "Ovanpå årslönen (" + salY + ") ligger " + formatSek(c.bandB) + " av bonusen över brytpunkten (" + bpY + " per år) och sparar även statlig skatt, resten bara kommunalskatt."),
+        "Marginal tax " + pc(c.taxB / c.B * 100) + ": you give up " + formatSek(c.B) + " gross but only " + formatSek(c.netB) + " net, saved on the ISK or in endowment insurance in " + mName + " instead. The pension insurance gets " + formatSek(c.premB) + " with the top-up. " +
+          (c.bandB >= c.B - 0.5 ? "On top of the yearly salary (" + salY + ") all of the bonus is above the brytpunkt (" + bpY + " a year) and also saves state tax."
+            : c.bandB <= 0 ? "On top of the yearly salary (" + salY + ") no part of the bonus is above the brytpunkt (" + bpY + " a year), so you only save municipal tax."
+            : "On top of the yearly salary (" + salY + "), " + formatSek(c.bandB) + " of the bonus is above the brytpunkt (" + bpY + " a year) and also saves state tax, the rest municipal tax only."))
+      : tr("Ett belopp en gång om året, t.ex. en bonus som betalas in till pensionsförsäkringen i stället för som lön. 0 = ingen bonusväxling.",
+           "An amount once a year, e.g. a bonus paid into the pension insurance instead of as salary. 0 = no bonus exchange.");
+    $("bonusMonth-field").hidden = !(c.B > 0);
+    var iskW = (4 - Math.floor(s.lvBonusMonth / 3)) * 25, kfW = s.lvBonusMonth < 6 ? 100 : 50;
+    $("bonusMonth-hint").textContent = tr(
+      "Premien och sparandet sätts in i början av månaden. En insättning i " + mName + " räknas till " + pct(iskW, 0) + " i ISK:s kapitalunderlag det året och till " + pct(kfW, 0) + " i kapitalförsäkringens.",
+      "The premium and the saving are paid in at the start of the month. A deposit in " + mName + " counts at " + pct(iskW, 0) + " in the ISK capital base that year and at " + pct(kfW, 0) + " in the endowment insurance's.");
     var rec = lvRecommended(c);
     $("rec").innerHTML = rec > 0
       ? esc(tr("Rekommenderat högst " + formatSek(rec) + " i månaden: då ligger hela beloppet över brytpunkten (" + mBp + ") och sparar även statlig skatt, och lönen stannar över taket för allmän pension (" + mTak + ").",
@@ -629,7 +670,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "Kapitalunderlag upp till nivån är skattefritt, för ISK och kapitalförsäkring tillsammans. För 2025 gäller " + formatSek(RULES[2025].fri) + ".",
       "A capital base up to the level is tax-free, for ISK and endowment insurance together. For 2025, " + formatSek(RULES[2025].fri) + " applies.");
     (function () {   // fixed fee: how heavy it is against a year's premiums (it weighs more the smaller the exchange)
-      var premY = 12 * Math.max(0, Math.min(s.lvAmount, s.lvSalary)) * (1 + s.lvUplift / 100), fx = Math.max(0, s.lvFixed || 0);
+      var premY = c.premY, fx = Math.max(0, s.lvFixed || 0);
       $("lvFixed-hint").textContent = tr("Avgift i kronor per år och försäkring (kontrakt), utöver den procentuella avgiften. Dras månadsvis från försäkringens värde." +
           (fx > 0 && premY > 0 ? " " + formatSek(fx) + " är " + pc(fx / premY * 100) + " av ett års premier (" + formatSek(premY) + ") – en fast avgift väger tyngre ju mindre du växlar." : ""),
         "A fee in kronor per year and insurance (contract), on top of the percentage fee. Taken monthly from the insurance's value." +
@@ -642,7 +683,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     // verdict
     var lvN = lvNetAt(c, v0, i), bN = c.alt[fb.key][i].net, diff = lvN - bN;
     var be0 = lvBreak(c, v0, fb.key);
-    if (c.X <= 0) {
+    if (!c.any) {
       $("verdict").textContent = tr("Ange ett belopp att löneväxla.", "Enter an amount to exchange.");
       $("verdict-sub").textContent = "";
     } else {
@@ -660,20 +701,21 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       ? tr("Break-even år " + be0.cross[0].year + " (" + (s.taxYear + be0.cross[0].year - 1) + ")", "Break-even year " + be0.cross[0].year + " (" + (s.taxYear + be0.cross[0].year - 1) + ")")
       : be0.first > 0 ? tr("Leder från första året", "Leads from the first year") : tr("Ingen break-even inom " + MAX_YEARS + " år", "No break-even within " + MAX_YEARS + " years");
     $("stats").innerHTML =
-      tile(LV_COLOR, tr("Löneväxling", "Salary exchange"), formatSek(lvN), c.X > 0 && lvN >= mx - 0.5,
+      tile(LV_COLOR, tr("Löneväxling", "Salary exchange"), formatSek(lvN), c.any && lvN >= mx - 0.5,
         [tr("Före inkomstskatt ", "Before income tax ") + formatSek(lr.closing), tr("Avkastningsskatt ", "Yield tax ") + formatSek(lr.cumTax)]) +
       F.map(function (f, j) {
         var rr = c.alt[f.key][i];
-        return tile(f.color, f.name, formatSek(vals[j + 1]), c.X > 0 && vals[j + 1] >= mx - 0.5,
+        return tile(f.color, f.name, formatSek(vals[j + 1]), c.any && vals[j + 1] >= mx - 0.5,
           [tr("Sparat netto ", "Saved net ") + formatSek(rr.cumDep), tr("Skatt ", "Tax ") + formatSek(rr.totalTax)]);
       }).join("") +
-      tile(DEP_COLOR, tr("Skillnad mot ", "Difference vs ") + fb.name, c.X > 0 ? formatSignedSek(diff) : "–", false, c.X > 0 ? [beShort] : []);
+      tile(DEP_COLOR, tr("Skillnad mot ", "Difference vs ") + fb.name, c.any ? formatSignedSek(diff) : "–", false, c.any ? [beShort] : []);
 
     // per month
     var row = function (lab, val, sum) { var k = sum ? ' class="sum"' : ""; return "<dt" + k + ">" + esc(lab) + "</dt><dd" + k + ">" + esc(val) + "</dd>"; };
-    var ppLoss = 0.185 * 0.93 * 12 * Math.max(0, Math.min(c.X, c.tak - c.after));
+    // income before the exchange 12 × S + B, after 12 × (S − X): the pension right lost is that part below the yearly ceiling
+    var ppLoss = 0.185 * 0.93 * Math.max(0, Math.min(c.grossY, 12 * (c.tak - c.after)));
     var notes = "";
-    if (c.X > 0 && c.after < c.tak) notes += '<p class="lvwarn">' + esc(tr(
+    if (c.any && c.after < c.tak) notes += '<p class="lvwarn">' + esc(tr(
       "Lönen efter löneväxlingen (" + formatSek(c.after) + ") är under taket för allmän pension, 8,07 inkomstbasbelopp = " + mTak + " i månaden " + s.taxYear + ". Rekommendationen är en lön över taket efter löneväxlingen. Under taket minskar din allmänna pension med en pensionsrätt på cirka " + formatSek(roundK(ppLoss)) + " per år (18,5 % av 93 % av den lön som hamnar under taket), och tjänstepension och andra förmåner kan räknas på den lägre lönen. Det ingår inte i jämförelsen.",
       "The salary after the exchange (" + formatSek(c.after) + ") is below the ceiling for the public pension, 8.07 income base amounts = " + mTak + " a month in " + s.taxYear + ". The recommendation is a salary above the ceiling after the exchange. Below it your public pension falls by a pension right of about " + formatSek(roundK(ppLoss)) + " a year (18.5% of 93% of the salary below the ceiling), and the occupational pension and other benefits may be based on the lower salary. This is not part of the comparison.")) + "</p>";
     if (c.X > 0) notes += '<p class="lvinfo">' + esc(
@@ -683,10 +725,10 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         formatSek(c.band) + " of the exchange is above the brytpunkt (" + mBp + ") and also saves state tax, the rest municipal tax only.")
       : tr("Hela löneväxlingen ligger över brytpunkten (" + mBp + ") och sparar " + pc(s.lvMun + STATE_TAX) + " i skatt. Upp till " + formatSek(c.S - c.bp) + " i månaden gör det.",
         "The whole exchange is above the brytpunkt (" + mBp + ") and saves " + pc(s.lvMun + STATE_TAX) + " in tax. Up to " + formatSek(c.S - c.bp) + " a month does.")) + "</p>";
-    if (c.X > 0 && c.old && c.band < c.X) notes += '<p class="lvinfo">' + esc(tr(
+    if (c.any && c.old && (c.band < c.X || c.bandB < c.B)) notes += '<p class="lvinfo">' + esc(tr(
       "Från " + oa + " år trappas det förhöjda grundavdraget ned upp mot brytpunkten, så den verkliga marginalskatten under brytpunkten kan vara något högre än kommunalskatten.",
       "From age " + oa + " the higher basic deduction tapers off up to the brytpunkt, so the real marginal tax below the brytpunkt can be somewhat higher than the municipal tax.")) + "</p>";
-    $("flow").innerHTML = "<h2>" + tr("Per månad", "Per month") + '</h2><dl class="flow">' +
+    var monthDl = '<dl class="flow">' +
       row(tr("Lön före → efter löneväxling", "Salary before → after the exchange"), formatSek(c.S) + " → " + formatSek(c.after)) +
       row(tr("Du avstår, brutto", "You give up, gross"), formatSek(c.X)) +
       row(tr("Lägre inkomstskatt", "Lower income tax") + " (" + (c.band > 0 ? tr("kommunal + statlig på ", "municipal + state on ") + formatSek(c.band) : tr("bara kommunal", "municipal only")) + ")", "−" + formatSek(c.taxNow)) +
@@ -695,10 +737,22 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       row(tr("Premie till pensionsförsäkringen", "Premium to the pension insurance"), formatSek(c.prem), true) +
       "</dl>" +
       (c.net > 0 ? '<p class="lvinfo">' + esc(tr("Varje krona du avstår netto blir " + dec(c.prem / c.net, 2) + " kr i pensionsförsäkringen, före skatten vid uttag.",
-        "Every krona you give up net becomes SEK " + dec(c.prem / c.net, 2) + " in the pension insurance, before the tax on payout.")) + "</p>" : "") + notes;
+        "Every krona you give up net becomes SEK " + dec(c.prem / c.net, 2) + " in the pension insurance, before the tax on payout.")) + "</p>" : "");
+    // the bonus, once a year in its month
+    var bonusDl = !(c.B > 0) ? "" : (c.X > 0 ? "<h3>" + tr("Bonusväxling, en gång om året i ", "Bonus exchange, once a year in ") + mName + "</h3>" : "") + '<dl class="flow">' +
+      row(tr("Bonus du avstår, brutto", "Bonus you give up, gross"), formatSek(c.B)) +
+      row(tr("Lägre inkomstskatt", "Lower income tax") + " (" + (c.bandB > 0 ? tr("kommunal + statlig på ", "municipal + state on ") + formatSek(c.bandB) : tr("bara kommunal", "municipal only")) + ")", "−" + formatSek(c.taxB)) +
+      row(tr("Bonusen netto – sparas i stället på ISK eller i kapitalförsäkring", "Bonus net – saved instead on an ISK or in endowment insurance"), formatSek(c.netB), true) +
+      row(tr("Arbetsgivarens påslag ", "Employer's top-up ") + pc(s.lvUplift), "+" + formatSek(c.B * s.lvUplift / 100)) +
+      row(tr("Premie till pensionsförsäkringen", "Premium to the pension insurance"), formatSek(c.premB), true) +
+      "</dl>" +
+      (c.X > 0 ? '<p class="lvinfo">' + esc(tr("Per år tillsammans: du avstår " + formatSek(c.grossY) + " brutto och " + formatSek(c.netY) + " netto, och " + formatSek(c.premY) + " går till pensionsförsäkringen.",
+        "Per year together: you give up " + formatSek(c.grossY) + " gross and " + formatSek(c.netY) + " net, and " + formatSek(c.premY) + " goes to the pension insurance.")) + "</p>" : "");
+    $("flow").innerHTML = "<h2>" + (c.X > 0 || !(c.B > 0) ? tr("Per månad", "Per month") : tr("Bonusväxling, en gång om året i ", "Bonus exchange, once a year in ") + mName) + "</h2>" +
+      (c.X > 0 || !(c.B > 0) ? monthDl : "") + bonusDl + notes;
 
     // what the difference is made of (lvParts), per form, plus where the yield-tax part alone changes sides
-    if (c.X <= 0 || c.net <= 0) $("why").hidden = true;
+    if (!c.any || c.netY <= 0) $("why").hidden = true;
     else {
       $("why").hidden = false;
       var P = F.map(function (f) { return lvParts(c, v0, f.key, i); }), bi = fb.key === "isk" ? 0 : 1, t0 = P[bi];
@@ -775,7 +829,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("h-tbody").innerHTML = hs.map(function (h) {
       var j = h - 1, vs = [lvNetAt(c, v0, j), c.alt.isk[j].net, c.alt.kf[j].net], top = Math.max.apply(null, vs);
       return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td><td>" + num.format(Math.round(c.lv[j].cumGross)) + "</td><td>" + num.format(Math.round(c.alt.isk[j].cumDep)) + "</td>" +
-        vs.map(function (x) { return '<td class="' + (c.X > 0 && x >= top - 0.5 ? "best" : "") + '">' + num.format(Math.round(x)) + "</td>"; }).join("") + "</tr>";
+        vs.map(function (x) { return '<td class="' + (c.any && x >= top - 0.5 ? "best" : "") + '">' + num.format(Math.round(x)) + "</td>"; }).join("") + "</tr>";
     }).join("");
     Array.prototype.forEach.call($("h-tbody").querySelectorAll("tr"), function (tr_) {
       tr_.onclick = function () { state.years = Number(tr_.dataset.years); syncInputs(); render(); };
@@ -840,7 +894,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
   // growth counts on the ISK (quarterly values) but only the year after in KF, and nothing is taxed below the tax-free level.
   function renderIk(c) {
     var s = state, n = s.years, i = n - 1, I = c.alt.isk, K = c.alt.kf;
-    if (c.X <= 0 || c.net <= 0) { $("ik").hidden = true; return; }
+    if (!c.any || c.netY <= 0) { $("ik").hidden = true; return; }
     $("ik").hidden = false;
     var hs = HORIZONS.slice();
     if (hs.indexOf(n) < 0) { hs.push(n); hs.sort(function (a, b) { return a - b; }); }
@@ -856,11 +910,11 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     var y1 = I[0], k1 = K[0], dep1 = y1.deposits;
     var tI = I[i].cumTax, tK = K[i].cumTax, d = Math.abs(tI - tK);
     // The base is not the account's value: worked example from the first horizon, so the user can tie this table to
-    // "Efter skatt vid olika horisonter" (value on 31 December). Deposits are equal each month: H1 = ½, half of H2 = ¼.
+    // "Efter skatt vid olika horisonter" (value on 31 December). The premiums of each half-year as simulated (a bonus lands in one of them).
     var h0 = hs[0], kx = K[h0 - 1], ix = I[h0 - 1], yx = tr("år " + h0 + " (" + (s.taxYear + h0 - 1) + ")", "year " + h0 + " (" + (s.taxYear + h0 - 1) + ")");
     // Round the three parts so they add up to the rounded base shown in the table (largest remainder; each part
     // stays within 1 kr of its exact value) – plain rounding made the printed sum 1 kr off now and then.
-    var kp = [kx.opening, kx.deposits / 2, kx.deposits / 4], kr = kp.map(Math.floor),
+    var kp = [kx.opening, kx.depH1, kx.depH2 / 2], kr = kp.map(Math.floor),
       left = Math.round(kx.base) - kr[0] - kr[1] - kr[2];
     [0, 1, 2].sort(function (a, b) { return (kp[b] - kr[b]) - (kp[a] - kr[a]); }).forEach(function (j) { if (left > 0) { kr[j]++; left--; } });
     var notValue = tr("<b>Underlaget är inte kontots värde.</b> " + yx.charAt(0).toUpperCase() + yx.slice(1) + " är kapitalförsäkringens underlag värdet den 1 januari " + esc(formatSek(kr[0])) +
@@ -880,6 +934,15 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       tr("<b>Kapitalförsäkring:</b> underlaget är värdet den 1 januari plus premierna under första halvåret och hälften av premierna under andra halvåret – ett månadssparande räknas till 75 %. Årets avkastning räknas först året efter, när den finns i värdet den 1 januari.",
          "<b>Endowment insurance:</b> the base is the value on 1 January plus the premiums in the first half-year and half of those in the second – monthly saving counts at 75%. The year's return only counts the year after, when it is in the value on 1 January."),
       notValue,
+      c.B > 0 ? (function () {
+        var bm = s.lvBonusMonth, mn = MONTHS()[bm], wI = (4 - Math.floor(bm / 3)) * 25, wK = bm < 6 ? 100 : 50;
+        return tr("<b>Bonusen</b> (" + esc(formatSek(c.netB)) + " netto i " + mn + ") räknas till " + pct(wI, 0) + " på ISK och " + pct(wK, 0) + " i kapitalförsäkringen det året" +
+            (wI === wK ? "." : wI < wK ? " – en bonus i " + mn + " ger ISK det lägre underlaget." : " – en bonus i " + mn + " ger kapitalförsäkringen det lägre underlaget.") +
+            " På ISK räknas en insättning januari–mars fullt, april–juni till 75 %, juli–september 50 % och oktober–december 25 %; i kapitalförsäkringen januari–juni fullt och juli–december till hälften.",
+          "<b>The bonus</b> (" + esc(formatSek(c.netB)) + " net in " + mn + ") counts at " + pct(wI, 0) + " on the ISK and " + pct(wK, 0) + " in endowment insurance that year" +
+            (wI === wK ? "." : wI < wK ? " – a bonus in " + mn + " gives the ISK the lower base." : " – a bonus in " + mn + " gives endowment insurance the lower base.") +
+            " On the ISK a deposit in January–March counts in full, April–June at 75%, July–September 50% and October–December 25%; in endowment insurance January–June in full and July–December at half.");
+      })() : "",
       tr("Första året sparar du " + esc(formatSek(dep1)) + ": underlaget blir " + esc(formatSek(y1.base)) + " på ISK och " + esc(formatSek(k1.base)) + " i kapitalförsäkringen. Insättningarna väger alltså tyngre i kapitalförsäkringen, medan avkastningen väger tyngre på ISK när kapitalet har vuxit.",
          "In the first year you save " + esc(formatSek(dep1)) + ": the base is " + esc(formatSek(y1.base)) + " on the ISK and " + esc(formatSek(k1.base)) + " in endowment insurance. So the deposits weigh more in endowment insurance, while the return weighs more on the ISK once the capital has grown."),
       fr > 0 ? tr("Underlag upp till " + esc(formatSek(fr)) + " är skattefritt (för ISK och KF tillsammans" + (s.other > 0 ? ", och ditt andra sparande på " + esc(formatSek(s.other)) + " använder det först" : "") + "). " + (fI === fK ? (fI ? "Båda betalar skatt första gången " + when(fI) + "." + (fI > 1 ? " Fram till dess är de lika." : "") : "Ingen av dem betalar skatt inom " + MAX_YEARS + " år.")
@@ -892,6 +955,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
         : tr("Efter " + yearsTxt(n) + " har ISK betalat " + esc(formatSek(tI)) + " och kapitalförsäkringen " + esc(formatSek(tK)) + " i skatt totalt, " + esc(formatSek(d)) + " mindre " + (tK < tI ? "i kapitalförsäkringen" : "på ISK") + ". Skillnaden blir liten eftersom de två effekterna drar åt olika håll.",
           "After " + yearsTxt(n) + " the ISK has paid " + esc(formatSek(tI)) + " and endowment insurance " + esc(formatSek(tK)) + " in tax in total, " + esc(formatSek(d)) + " less " + (tK < tI ? "in endowment insurance" : "on the ISK") + ". The difference is small because the two effects pull in opposite directions.")
     ];
+    items = items.filter(function (t) { return t; });
     $("ik").innerHTML = "<h2>" + tr("ISK eller kapitalförsäkring?", "ISK or endowment insurance?") + "</h2>" +
       '<p class="sub">' + esc(tr("Samma skattesats, (statslåneräntan + 1 procentenhet, minst 1,25 %) × 30 % = " + pc(schablonRate(s.lvSlrFirst) * TAX_RATE, 3) + " " + s.taxYear + ", men kapitalunderlaget räknas olika. Tabellen visar underlaget – beloppet skatten räknas på, inte kontots värde – det sista året och skatten totalt. Markerat = lägst skatt.",
         "The same tax rate, (the government borrowing rate + 1 percentage point, at least 1.25%) × 30% = " + pc(schablonRate(s.lvSlrFirst) * TAX_RATE, 3) + " in " + s.taxYear + ", but the capital base is measured differently. The table shows the base – the amount the tax is charged on, not the account's value – in the last year and the total tax. Highlighted = lowest tax.")) + "</p>" +
@@ -911,21 +975,24 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       { key: "high", c: lvCalc(s.lvSalary, s.lvAmount, MAX_YEARS, "high"),
         name: tr("Hela beloppet över brytpunkten", "All of it above the brytpunkt"), sub: tr("Du sparar kommunal + statlig skatt", "You save municipal + state tax") }
     ];
-    var you = c0.band <= 0 ? "low" : c0.band >= c0.X ? "high" : "mix";
+    var you = c0.bandY <= 0 ? "low" : c0.bandY >= c0.grossY - 0.5 ? "high" : "mix";
+    var perY = c0.B > 0 ? tr(" per år", " a year") : "", bandShown = c0.B > 0 ? c0.bandY : c0.band, grossShown = c0.B > 0 ? c0.grossY : c0.X;
     if (you === "mix") rows.splice(1, 0, { key: "mix", c: c0, name: tr("Din lön, delvis över brytpunkten", "Your salary, partly above the brytpunkt"),
-      sub: tr(formatSek(c0.band) + " av " + formatSek(c0.X) + " över brytpunkten", formatSek(c0.band) + " of " + formatSek(c0.X) + " above the brytpunkt") });
-    $("mx-sub").textContent = c0.X > 0 ? tr(
-      "Löneväxling med " + formatSek(c0.X) + " i månaden efter " + yearsTxt(n) + ": skillnaden efter skatt mot det bästa av ISK och kapitalförsäkring, med skatten när du växlar (rader) och när pensionen betalas ut (kolumner). Plus = löneväxlingen ger mest. Din situation är markerad.",
-      "Exchanging " + formatSek(c0.X) + " a month, after " + yearsTxt(n) + ": the difference after tax vs the better of ISK and endowment insurance, with the tax when you exchange (rows) and when the pension is paid out (columns). Plus = salary exchange gives the most. Your situation is highlighted.")
+      sub: tr(formatSek(bandShown) + " av " + formatSek(grossShown) + perY + " över brytpunkten", formatSek(bandShown) + " of " + formatSek(grossShown) + perY + " above the brytpunkt") });
+    var what = c0.X > 0 ? tr("Löneväxling med " + formatSek(c0.X) + " i månaden", "Exchanging " + formatSek(c0.X) + " a month") : "";
+    if (c0.B > 0) what += c0.X > 0 ? tr(" och en bonus på " + formatSek(c0.B) + " om året", " and a bonus of " + formatSek(c0.B) + " a year") : tr("Bonusväxling med " + formatSek(c0.B) + " om året", "Exchanging a bonus of " + formatSek(c0.B) + " a year");
+    $("mx-sub").textContent = c0.any ? tr(
+      what + " efter " + yearsTxt(n) + ": skillnaden efter skatt mot det bästa av ISK och kapitalförsäkring, med skatten när du växlar (rader) och när pensionen betalas ut (kolumner). Plus = löneväxlingen ger mest. Din situation är markerad.",
+      what + ", after " + yearsTxt(n) + ": the difference after tax vs the better of ISK and endowment insurance, with the tax when you exchange (rows) and when the pension is paid out (columns). Plus = salary exchange gives the most. Your situation is highlighted.")
       : tr("Ange ett belopp att löneväxla.", "Enter an amount to exchange.");
     $("mx-thead").innerHTML = '<th scope="col">' + esc(tr("Skatt när du växlar", "Tax when you exchange")) + "</th>" +
       PA.map(function (v) { return '<th scope="col">' + esc(tr("Uttag: ", "Payout: ") + v.seg.toLowerCase() + " " + pcn(v.rate)) + "</th>"; }).join("");
     var sumPos = 0, sumAll = 0;
     $("mx-tbody").innerHTML = rows.map(function (rw) {
-      var c = rw.c, tIn = c.X > 0 ? c.taxNow / c.X * 100 : s.lvMun;
+      var c = rw.c, tIn = c.grossY > 0 ? c.taxY / c.grossY * 100 : s.lvMun;
       return '<tr class="' + (rw.key === you ? "cur" : "") + '"><td><b>' + esc(rw.name) + " " + esc(pcn(tIn)) + '</b><span class="n">' + esc(rw.sub) + "</span></td>" +
         PA.map(function (v) {
-          if (c.X <= 0) return "<td>–</td>";
+          if (!c.any) return "<td>–</td>";
           var bk = bestAt(c, i), f = formOf(bk), d = lvNetAt(c, v, i) - c.alt[bk][i].net, be = lvBreak(c, v, bk);
           sumAll++; if (d >= 0.5) sumPos++;
           var z = be.cross[0];
@@ -943,7 +1010,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("mx-key").innerHTML = '<li><i style="background:rgba(107,76,154,0.35)"></i>' + esc(tr("Löneväxlingen ger mest", "Salary exchange gives the most")) + "</li>" +
       '<li><i style="background:rgba(161,129,66,0.4)"></i>' + esc(tr("ISK eller kapitalförsäkring ger mest", "ISK or endowment insurance gives the most")) + "</li>" +
       '<li><i style="background:#fff;box-shadow:inset 0 0 0 2px var(--primary)"></i>' + esc(tr("Din situation", "Your situation")) + "</li>";
-    $("mx-mine").textContent = c0.X <= 0 ? "" : tr(
+    $("mx-mine").textContent = !c0.any ? "" : tr(
       "Löneväxlingen lönar sig mest när skatten när du växlar är högre än skatten när pensionen betalas ut – lön över brytpunkten nu och en pension under den. Är skatten lika avgör arbetsgivarens påslag och den lägre avkastningsskatten. Är skatten vid uttag högre tar det lång tid, eller går inte alls, att ta igen. Klicka i en kolumn för att välja den skatten vid uttag.",
       "Salary exchange pays most when the tax when you exchange is higher than the tax when the pension is paid out – a salary above the brytpunkt now and a pension below it. If the tax is the same, the employer's top-up and the lower yield tax decide. If the tax on payout is higher, it takes a long time, or never happens, to make up for it. Click in a column to choose that payout tax.");
   }
@@ -1045,20 +1112,22 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       "<h3>Avkastningsskatt</h3><p>Pensionsförsäkring: 15 % × den genomsnittliga statslåneräntan året före (minst 0,5 %), på värdet den 1 januari. " + esc(avgs) + ". ISK och kapitalförsäkring: (statslåneräntan den 30 november året före + 1 procentenhet, minst 1,25 %) × 30 %, men kapital upp till den skattefria nivån är skattefritt, för ISK och KF tillsammans: " + esc(isk) + ". ISK:s underlag är snittet av värdet vid varje kvartals början plus årets insättningar; kapitalförsäkringens är värdet den 1 januari plus premierna under första halvåret och hälften av dem under andra. Därför skiljer skatten lite mellan dem.</p>" +
       "<p>Räknat bara på avkastningsskatten är ISK och KF därför bättre för mindre belopp, som ryms inom den skattefria nivån, medan pensionsförsäkringens lägre avkastningsskatt väger tyngre ju större kapitalet blir. Arbetsgivarens påslag och skillnaden i inkomstskatt kan ändå ge löneväxlingen ett försprång från start – rutan Vad skillnaden består av visar delarna var för sig. Har du redan sparande på ISK eller KF, ange det under Fler inställningar – då är den skattefria nivån redan använd.</p>" +
       "<h3>Skatt vid uttag</h3><p>Pensionen beskattas som inkomst. Jämförelsen räknar hela värdet med en skattesats, som om det tas ut när horisonten är slut: bara kommunalskatt (om din inkomst som pensionär ligger under brytpunkten) eller kommunalskatt + 20 % statlig skatt (över brytpunkten). Som pensionär har du fyllt " + oa + " och får förhöjt grundavdrag, så brytpunkten är högre: " + m(RULES[s.taxYear].bpOld) + " per år " + s.taxYear + ". ISK och kapitalförsäkring har ingen skatt vid uttag.</p>" +
+      "<h3>Bonusväxling</h3><p>En bonus kan växlas på samma sätt: arbetsgivaren betalar in bonusen med samma påslag som premie till pensionsförsäkringen, en gång om året i den månad du väljer. Alternativet är att ta ut bonusen som lön och spara nettot på ISK eller i kapitalförsäkringen samma månad. Bonusen räknas ovanpå årslönen (12 × månadslönen), så den del av den som ligger över brytpunkten för året sparar även statlig skatt. Tar du ut en del av bonusen som lön och växlar resten ligger den växlade delen högre i inkomsten och kan spara mer statlig skatt än här. Månaden spelar roll för ISK- och KF-skatten: på ISK räknas en insättning januari–mars fullt i årets underlag, april–juni till 75 %, juli–september 50 % och oktober–december 25 %; i kapitalförsäkringen januari–juni fullt och juli–december till hälften. Avtalet om bonusväxling ska normalt vara klart innan du har tjänat in bonusen – annars beskattas den som lön. Fråga din arbetsgivare om bonusväxling erbjuds.</p>" +
       "<h3>Hur mycket ska jag växla?</h3><p>Löneväxling lönar sig mest för den del av lönen som ligger över brytpunkten, där du sparar " + pc(s.lvMun + STATE_TAX, 0) + " i skatt i stället för " + pc(s.lvMun, 0) + ". Lönen efter löneväxlingen bör samtidigt ligga över taket för allmän pension, 8,07 inkomstbasbelopp per år, i månaden " + esc(taks) + ". Under taket minskar den allmänna pensionen, och tjänstepension och ersättningar som sjukpenning, föräldrapenning och a-kassa kan räknas på den lägre lönen. Det rekommenderade beloppet är därför lönen minus det högsta av brytpunkten och taket, avrundat nedåt till hundratal kronor.</p>" +
       "<h3>Skatt nu eller skatt sen?</h3><p>Tabellen räknar samma löneväxling med de fyra kombinationerna av skatten när du växlar (bara kommunalskatt om lönen ligger under brytpunkten, kommunal + statlig om hela beloppet ligger över den) och skatten när pensionen betalas ut. Ligger bara en del av beloppet över brytpunkten visas din egen blandning som en extra rad. Allt annat är som du har angett.</p>" +
       "<h3>Break-even</h3><p>Break-even är året då löneväxlingen efter skatt vid uttag går om sparandet efter skatt, eller tvärtom. Vem som leder från början avgör påslaget och skillnaden mellan skatten nu och vid uttag; därefter avgör avkastningsskatten. Sparar du med " + pc(s.lvMun + STATE_TAX, 0) + " marginalskatt och tar ut med " + pc(s.lvMun, 0) + " får löneväxlingen ett stort försprång direkt. Sparar du med " + pc(s.lvMun, 0) + " och tar ut med " + pc(s.lvMun + STATE_TAX, 0) + " tar det mycket lång tid innan den lägre avkastningsskatten tar igen skillnaden.</p>" +
-      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla alternativ och samma fondavgift. Pensionsförsäkringen och kapitalförsäkringen kan få en extra avgift under Fler inställningar, pensionsförsäkringen även en fast avgift i kronor per år.</li><li>Premien och det privata sparandet sätts in i början av varje månad. Skatterna dras vid årets slut.</li><li>Lön, brytpunkt, avgiftstak och skattesatser hålls oförändrade. Statslåneräntan är " + formatPercent(SLR_LV_DEFAULT, 2) + " alla år, för både pensionsförsäkringen och ISK/KF. Under Fler inställningar kan du ändra den och för första året välja de fastställda räntorna.</li><li>Pensionsförsäkringens värde efter skatt = värdet × (1 − skattesatsen vid uttag). I verkligheten betalas pensionen ut under minst 5 år och fortsätter växa med den lägre avkastningsskatten under tiden, vilket gynnar löneväxlingen något.</li><li>Jobbskatteavdrag och grundavdrag antas inte ändras av löneväxlingen. Det stämmer för löner över ungefär 40 000 kr i månaden för den som är under " + oa + " år.</li><li>Utländsk källskatt, förmånstagare och hur fritt du kan ta ut pengarna ingår inte. ISK och kapitalförsäkring kan tas ut när som helst; pensionsförsäkringen tidigast från 55 år och under minst 5 år.</li></ul>",
+      "<h3>Antaganden</h3><ul><li>Samma avkastning före avgift och skatt i alla alternativ och samma fondavgift. Pensionsförsäkringen och kapitalförsäkringen kan få en extra avgift under Fler inställningar, pensionsförsäkringen även en fast avgift i kronor per år.</li><li>Premien och det privata sparandet sätts in i början av varje månad, en bonus i början av den månad du väljer. Skatterna dras vid årets slut.</li><li>Lön, brytpunkt, avgiftstak och skattesatser hålls oförändrade. Statslåneräntan är " + formatPercent(SLR_LV_DEFAULT, 2) + " alla år, för både pensionsförsäkringen och ISK/KF. Under Fler inställningar kan du ändra den och för första året välja de fastställda räntorna.</li><li>Pensionsförsäkringens värde efter skatt = värdet × (1 − skattesatsen vid uttag). I verkligheten betalas pensionen ut under minst 5 år och fortsätter växa med den lägre avkastningsskatten under tiden, vilket gynnar löneväxlingen något.</li><li>Jobbskatteavdrag och grundavdrag antas inte ändras av löneväxlingen. Det stämmer för löner över ungefär 40 000 kr i månaden för den som är under " + oa + " år.</li><li>Utländsk källskatt, förmånstagare och hur fritt du kan ta ut pengarna ingår inte. ISK och kapitalförsäkring kan tas ut när som helst; pensionsförsäkringen tidigast från 55 år och under minst 5 år.</li></ul>",
       "<h2>How the comparison is calculated</h2>" +
       "<h3>Salary exchange</h3><p>You give up gross salary and your employer pays the money as a premium into a pension insurance. On salary the employer pays employer contributions of " + pc(AG_PCT) + ", on pension premiums special payroll tax of " + pc(SLP_PCT) + ". At the same cost the premium becomes the amount × " + dec(1 + AG_PCT / 100, 4) + " / " + dec(1 + SLP_PCT / 100, 4) + ", i.e. " + pc(LV_UPLIFT) + " more. Not every employer gives the whole top-up – change it if yours gives less.</p>" +
       "<h3>The alternative: ISK or endowment insurance</h3><p>The salary falls by the exchanged amount, but the net salary only by the amount less the tax on it. That is the money you could otherwise save every month on an ISK or in endowment insurance. The tax is the municipal tax plus 20% state tax on the part of the salary above the brytpunkt. Brytpunkt per month, under / from (age at the start of the year): " + esc(bps) + ".</p>" +
       "<h3>Yield tax</h3><p>Pension insurance: 15% × the average government borrowing rate of the year before (at least 0.5%), on the value on 1 January. " + esc(avgs) + ". ISK and endowment insurance: (the government borrowing rate on 30 November of the year before + 1 percentage point, at least 1.25%) × 30%, but capital up to the tax-free level is tax-free, for ISK and KF together: " + esc(isk) + ". The ISK base is the average of the value at the start of each quarter plus the year's deposits; the endowment insurance base is the value on 1 January plus the premiums in the first half-year and half of those in the second. That is why the tax differs a little between them.</p>" +
       "<p>Counting the yield tax alone, ISK and KF are therefore better for smaller amounts that fit within the tax-free level, while the pension insurance's lower yield tax matters more the larger the capital grows. The employer's top-up and the income tax difference can still give salary exchange a lead from the start – the box What the difference is made of shows the parts one by one. If you already have savings on ISK or KF, enter them under More settings – then the tax-free level is already used.</p>" +
       "<h3>Tax on payout</h3><p>The pension is taxed as income. The comparison taxes the whole value at one rate, as if it were withdrawn at the end of the horizon: municipal tax only (if your income as a pensioner is below the brytpunkt) or municipal tax + 20% state tax (above it). As a pensioner you have turned " + oa + " and get a higher basic deduction, so the brytpunkt is higher: " + m(RULES[s.taxYear].bpOld) + " a year in " + s.taxYear + ". ISK and endowment insurance have no tax on withdrawal.</p>" +
+      "<h3>Bonus exchange</h3><p>A bonus can be exchanged the same way: the employer pays the bonus with the same top-up as a premium into the pension insurance, once a year in the month you choose. The alternative is to take the bonus as salary and save the net amount on an ISK or in endowment insurance in the same month. The bonus is counted on top of the yearly salary (12 × the monthly salary), so the part of it above the brytpunkt for the year also saves state tax. If you take part of the bonus as salary and exchange the rest, the exchanged part sits higher in your income and may save more state tax than shown here. The month matters for the ISK and KF tax: on the ISK a deposit in January–March counts in full in the year's base, April–June at 75%, July–September 50% and October–December 25%; in endowment insurance January–June in full and July–December at half. The bonus exchange agreement should normally be in place before you have earned the bonus – otherwise it is taxed as salary. Ask your employer whether bonus exchange is offered.</p>" +
       "<h3>How much should I exchange?</h3><p>Salary exchange pays most for the part of the salary above the brytpunkt, where you save " + pc(s.lvMun + STATE_TAX, 0) + " in tax instead of " + pc(s.lvMun, 0) + ". The salary after the exchange should also stay above the public pension ceiling, 8.07 income base amounts a year, per month " + esc(taks) + ". Below it the public pension falls, and the occupational pension and benefits such as sickness, parental and unemployment benefit may be based on the lower salary. The recommended amount is therefore the salary minus the higher of the brytpunkt and the ceiling, rounded down to the nearest SEK 100.</p>" +
       "<h3>Tax now or tax later?</h3><p>The table calculates the same exchange with the four combinations of the tax when you exchange (municipal tax only if the salary is below the brytpunkt, municipal + state if all of the amount is above it) and the tax when the pension is paid out. If only part of the amount is above the brytpunkt, your own mix is shown as an extra row. Everything else is as you entered it.</p>" +
       "<h3>Break-even</h3><p>Break-even is the year salary exchange after the payout tax overtakes the saving after tax, or the other way round. Who leads at the start depends on the top-up and on the difference between the tax now and on payout; after that the yield tax decides. If you save at a " + pc(s.lvMun + STATE_TAX, 0) + " marginal tax and withdraw at " + pc(s.lvMun, 0) + ", salary exchange gets a large lead at once. If you save at " + pc(s.lvMun, 0) + " and withdraw at " + pc(s.lvMun + STATE_TAX, 0) + ", it takes a very long time before the lower yield tax makes up the difference.</p>" +
-      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every alternative and the same fund fee. The pension insurance and the endowment insurance can get an extra fee under More settings, the pension insurance also a fixed fee in kronor per year.</li><li>The premium and the private saving are paid in at the start of each month. Taxes are taken at year end.</li><li>Salary, brytpunkt, pension ceiling and tax rates are held unchanged. The government borrowing rate is " + formatPercent(SLR_LV_DEFAULT, 2) + " in every year, for both the pension insurance and ISK/KF. Under More settings you can change it and choose the official rates for the first year.</li><li>The pension insurance's value after tax = the value × (1 − the payout tax rate). In reality the pension is paid out over at least 5 years and keeps growing with the lower yield tax meanwhile, which favours salary exchange a little.</li><li>The job tax credit and basic deduction are assumed not to change with the exchange. That holds for salaries above about SEK 40,000 a month for those under " + oa + ".</li><li>Foreign withholding tax, beneficiaries and how freely you can withdraw are not included. ISK and endowment insurance can be withdrawn at any time; the pension insurance from age 55 at the earliest and over at least 5 years.</li></ul>");
+      "<h3>Assumptions</h3><ul><li>The same return before fees and tax in every alternative and the same fund fee. The pension insurance and the endowment insurance can get an extra fee under More settings, the pension insurance also a fixed fee in kronor per year.</li><li>The premium and the private saving are paid in at the start of each month, a bonus at the start of the month you choose. Taxes are taken at year end.</li><li>Salary, brytpunkt, pension ceiling and tax rates are held unchanged. The government borrowing rate is " + formatPercent(SLR_LV_DEFAULT, 2) + " in every year, for both the pension insurance and ISK/KF. Under More settings you can change it and choose the official rates for the first year.</li><li>The pension insurance's value after tax = the value × (1 − the payout tax rate). In reality the pension is paid out over at least 5 years and keeps growing with the lower yield tax meanwhile, which favours salary exchange a little.</li><li>The job tax credit and basic deduction are assumed not to change with the exchange. That holds for salaries above about SEK 40,000 a month for those under " + oa + ".</li><li>Foreign withholding tax, beneficiaries and how freely you can withdraw are not included. ISK and endowment insurance can be withdrawn at any time; the pension insurance from age 55 at the earliest and over at least 5 years.</li></ul>");
   }
 
   // ─── Input sync and events ────────────────────────────────────────────────
@@ -1081,6 +1150,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     if (document.activeElement !== $("years")) $("years").value = String(s.years);
     $("chart").value = s.chart;
     $("kommun").value = s.lvKommun;
+    $("bonusMonth").value = String(s.lvBonusMonth);
   }
   function download(name, blob) {
     var url = URL.createObjectURL(blob);
@@ -1137,6 +1207,7 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
       if (e.target.value) state.lvMun = KOMMUNALSKATT_2026[e.target.value];
       syncInputs(); render();
     });
+    $("bonusMonth").addEventListener("change", function (e) { state.lvBonusMonth = Number(e.target.value); render(); });
     document.querySelectorAll("button.step").forEach(function (button) {
       var key = button.dataset.step, dir = Number(button.dataset.dir);
       var input = button.parentNode.querySelector("input");
@@ -1180,8 +1251,8 @@ footer .wrap { padding-top: 20px; padding-bottom: 24px; font-size: 0.8125rem; co
     $("eyebrow-main").textContent = tr("Pensionslyft · Kalkylatorer", "Pensionslyft · Calculators");
     $("h1").textContent = tr("Löneväxling, ISK eller kapitalförsäkring?", "Salary exchange, ISK or endowment insurance?");
     $("intro").textContent = tr(
-      "Vid löneväxling avstår du lön före skatt och arbetsgivaren betalar in pengarna till en pensionsförsäkring. Här jämför du det med att i stället spara samma pengar efter inkomstskatt på ISK eller i en kapitalförsäkring – efter avkastningsskatt, avgifter och skatten när pensionen betalas ut. Du ser när alternativen byter plats, vad skillnaden består av, hur mycket det kan vara klokt att växla och hur skatten nu och vid uttag avgör. Allt räknas i din webbläsare, och inget skickas någonstans.",
-      "With salary exchange you give up salary before tax and your employer pays the money into a pension insurance. Here you compare that with saving the same money after income tax on an ISK or in endowment insurance instead – after yield tax, fees and the tax when the pension is paid out. You see when the alternatives change places, what the difference is made of, how much it may be wise to exchange and how the tax now and on payout decides. Everything is calculated in your browser, and nothing is sent anywhere.");
+      "Vid löneväxling avstår du lön före skatt och arbetsgivaren betalar in pengarna till en pensionsförsäkring. Här jämför du det med att i stället spara samma pengar efter inkomstskatt på ISK eller i en kapitalförsäkring – efter avkastningsskatt, avgifter och skatten när pensionen betalas ut. Du kan också växla en bonus en gång om året. Du ser när alternativen byter plats, vad skillnaden består av, hur mycket det kan vara klokt att växla och hur skatten nu och vid uttag avgör. Allt räknas i din webbläsare, och inget skickas någonstans.",
+      "With salary exchange you give up salary before tax and your employer pays the money into a pension insurance. Here you compare that with saving the same money after income tax on an ISK or in endowment insurance instead – after yield tax, fees and the tax when the pension is paid out. You can also exchange a bonus once a year. You see when the alternatives change places, what the difference is made of, how much it may be wise to exchange and how the tax now and on payout decides. Everything is calculated in your browser, and nothing is sent anywhere.");
     $("foot").innerHTML = tr(
       "Beräkningen är en uppskattning och inte individuell rådgivning. Avkastningen är inte garanterad. Skatteregler enligt Skatteverket, statslåneräntan fastställs av Riksgälden och kommunalskatten är SCB:s för 2026. Kontrollera reglerna för det år du sparar och vad din arbetsgivare erbjuder.",
       "The calculation is an estimate and is not individual advice. Returns are not guaranteed. Tax rules according to the Swedish Tax Agency (Skatteverket); the government borrowing rate is set by the Swedish National Debt Office (Riksgälden) and the municipal tax is Statistics Sweden's for 2026. Check the rules for the year you save and what your employer offers.");
