@@ -622,6 +622,12 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   its value; not deductible, so the cost basis goes down too — matters for fondkonto/depå). The note's ISK-vs-KF growth figure follows `ret` (`qUp`)
   More settings shows only the chosen forms' groups (`ikSel` / `ikTtl` in `buildUI`): the tax-free level group with ISK or KF (title names
   the chosen ones), the depå group with depå; hint writers and `syncInputs` skip missing fields
+- "Bäst vid olika sparhorisonter" has a last column with two or more chosen forms (`gapCol` / `gapCell`): "Bäst mot näst bäst" = best − runner-up
+  value after tax; in goal mode "Bäst sparar mindre" = runner-up − lowest saving (owner, Dec 2026, like the Löneväxling tab's "mot bästa")
+- Explanations fold (owner, Dec 2026, as the Löneväxling tab) on the Sparkalkyl and Skattejämförelse pages too: every field hint, the
+  form-chip hints, `h-sub`, `yc-sub` and `yc-mine` sit behind a "Förklaring" arrow (`fold` / `hintBox`), the note's h3 sections fold
+  (`foldNote`). Open state in `foldOpen`, keys prefixed `c-` (the tab has its own `foldOpen`, scoped to `#lvpage`). The verdict sub-line
+  and the chart caption stay visible, as in the tab
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
