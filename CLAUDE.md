@@ -732,7 +732,8 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
   side, fees = (lv − lvnf) − (form − nf), and every other row is counted without fees: fri = lvnnf − lvnnffri, ytax = lvnnffri − nf,
   taxIn = lvgnf − lvnnf, uplift = lvnf − lvgnf (new runs "lvnf" = real premiums without fees, "lvgnf" = gross without fees). Still adds up
   exactly. Shown as ONE row "Avgifter" (owner: a split into two rows, `feesLv` = lv − lvnf and `feesF` = nf − form, was tried and
-  rejected); `lvParts` still returns both parts. Defaults (1 000 kr, 6,5 %, 20 y, ISK): fees −17 300 + 8 158 = −9 142, up to 300 000 −9 116, taxIn +242 522, uplift +26 669, payout −152 955 = +97 978
+  rejected); `lvParts` still returns both parts. Each row's explanation is folded behind an arrow, closed by default (`details.rowfold`,
+  `data-fold="why-n-<key>"`, open state kept in `foldOpen`); the fee row's text is "Årlig avgift, avgift i procent på kapitalet och fast avgift." Defaults (1 000 kr, 6,5 %, 20 y, ISK): fees −17 300 + 8 158 = −9 142, up to 300 000 −9 116, taxIn +242 522, uplift +26 669, payout −152 955 = +97 978
 - (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
   (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
   field's blur still lands)
@@ -754,6 +755,11 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
   half-year premiums; a bullet gives the bonus month's weight on ISK and KF)
 - One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the fixed fee per contract (`lvFixed`), the KF extra fee (`extra_kf`) and the tax-free
   level field (`fri`, `useFri`) under More settings
+- More settings shows only the groups of the chosen forms (owner, Dec 2026): the ISK/KF group (`#ik-ttl`, title "ISK" / "Kapitalförsäkring" /
+  both; `slrFirst`, `useFri`, `fri`, `other`) only with ISK or KF chosen, `extra_kf` / `kfFixed` only with KF, the depå group only with depå
+- Depå fixed fee `depaFixed` (kr/yr, owner Dec 2026): in `simulate` and `wdEnd` like `kfFixed` (÷ 12 monthly, indexed with `feeIndex`), taken
+  from the share and fund parts in proportion to their value; NOT deductible, so the cost basis goes down by the same amount (sale tax unchanged).
+  Zeroed in the "nf" runs, so it lands in the fees row (300 kr/yr, 20 y, defaults: depå −9 760 kr after tax, fees row −11 953 → −2 194)
 - Verdict, tiles and the "Vad skillnaden består av" breakdown compare with the BETTER of ISK and KF at the horizon (`bestAt`);
   the breakdown table shows both
 - Recommended amount (`lvRecommended`, line under the amount, "Använd" button) = salary − max(brytpunkt, avgiftstak), floored
