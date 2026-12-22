@@ -783,6 +783,9 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
   Zeroed in the "nf" runs, so it lands in the fees row (300 kr/yr, 20 y, defaults: depå −9 760 kr after tax, fees row −11 953 → −2 194)
 - Verdict, tiles and the "Vad skillnaden består av" breakdown compare with the BETTER of ISK and KF at the horizon (`bestAt`);
   the breakdown table shows both
+- Warning (owner, Dec 2026): when the salary after the exchange (`c.after`) is below the brytpunkt (`c.bp`) or the pension ceiling (`c.tak`),
+  the amount field turns red (`.num.warn`) and a red line (`.recwarn`, first in `#rec`) names the limit(s) and why: below the brytpunkt only
+  municipal tax is saved, below the ceiling the public pension gets lower. The tab's copy of the CSS is scoped `#lvpage` in the Savings master
 - Recommended amount (`lvRecommended`, line under the amount, "Använd" button) = salary − max(brytpunkt, avgiftstak), floored
   to 100 kr: all of it saves state tax AND the salary stays above the public pension ceiling. 2027 under 67: the tak
   (58 239) is above the brytpunkt (56 483), so the tak binds; 66+/67+ the brytpunkt binds
