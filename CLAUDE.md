@@ -749,7 +749,7 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
 - (standalone, owner Dec 2026) The "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`) was removed; the bullets about it below
   describe the earlier version. The year table and CSV still carry each form's capital base
 - (owner, Dec 2026) The top tiles show only the value after tax (no "Före inkomstskatt" / "Avkastningsskatt" / "Sparat netto" /
-  "Skatt" lines; the difference tile keeps its break-even line). The horizon table ends with "Löneväxling mot bästa" / "mot <form>"
+  "Skatt" lines; the difference tile has no break-even line either). The horizon table ends with "Löneväxling mot bästa" / "mot <form>"
   (salary exchange − the best chosen form), as the payout table
 - "Så räknas jämförelsen" (`renderNote`, rewritten Dec 2026 in plainer Swedish): sections follow the cards in order; no Break-even
   section (owner); "Vad skillnaden består av" lists the rows as bullets; new "Kapitalvärde vid olika horisonter"; depå fixed fee included
