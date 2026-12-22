@@ -603,6 +603,8 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     var tableOpen = $("table-card") ? $("table-card").open : false;
     var moreOpen = $("more") ? $("more").open : false;
     var o = OPTS();
+    var ikSel = state.forms.isk || state.forms.kf;
+    var ikTtl = state.forms.isk && state.forms.kf ? tr("ISK och KF", "ISK and KF") : state.forms.isk ? "ISK" : tr("kapitalförsäkring", "endowment insurance");
     $("app").innerHTML =
       '<form class="card inputs" onsubmit="return false" aria-label="' + tr("Indata", "Inputs") + '">' +
         '<div class="field"><div class="lab">' + tr("Skatteår att börja spara", "Tax year to start saving") + "</div>" +
@@ -623,15 +625,16 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
         slider("slrMean", tr("Statslåneränta (SLR), snitt kommande år", "Government borrowing rate (SLR), average for later years"), "slrMean", 0, 6, 0.05, "slrMean-hint") +
         slider("slrFirst", tr("Statslåneränta första året", "Government borrowing rate, first year"), "slrFirst", 0, 6, 0.01, "slrFirst-hint") +
         '<details class="more" id="more"' + (moreOpen ? " open" : "") + "><summary>" + tr("Fler inställningar", "More settings") + '</summary><div class="inner">' +
-          '<p class="groupttl">' + tr("Skattefri nivå, ISK och KF", "Tax-free level, ISK and KF") + "</p>" +
+          // only the settings of the chosen saving forms: the tax-free level with ISK or KF, the custody group with depå
+          (ikSel ? '<p class="groupttl">' + tr("Skattefri nivå, ", "Tax-free level, ") + ikTtl + "</p>" +
           '<label class="check"><input type="checkbox" id="useFri" data-key="useFri" />' + tr("Räkna med skattefri grundnivå", "Apply the tax-free basic level") + "</label>" +
           amountField("fri", tr("Skattefri grundnivå", "Tax-free basic level"), "fri", 10000, "", "fri-hint") +
-          amountField("other", tr("Annat sparande på ISK/KF", "Other savings on ISK/KF"), "other", 10000, "",
-            "other-hint") +
-          '<p class="groupttl">' + tr("Depå / VP-konto", "Custody account") + "</p>" +
+          amountField("other", tr("Annat sparande på ", "Other savings on ") + ikTtl, "other", 10000, "",
+            "other-hint") : "") +
+          (!state.forms.depa ? "" : '<p class="groupttl">' + tr("Depå / VP-konto", "Custody account") + "</p>" +
           slider("div", tr("Direktavkastning (utdelning)", "Dividend yield"), "div", 0, 8, 0.1, null,
             tr("Gäller aktiedelen. Den del av avkastningen som betalas ut som utdelning, beskattas med 30 % varje år, resten återinvesteras. Med 0 % och inga fonder är depån skattefri tills du säljer.", "Applies to the share part. The part of the return paid out as dividends, taxed at 30% every year, the rest is reinvested. With 0% and no funds the account is tax-free until you sell.")) +
-          slider("fundShare", tr("Andel fonder i depån", "Share of funds in the account"), "fundShare", 0, 100, 5, "fundShare-hint") +
+          slider("fundShare", tr("Andel fonder i depån", "Share of funds in the account"), "fundShare", 0, 100, 5, "fundShare-hint")) +
           o.map(function (x) {   // per chosen saving form: extra annual fee (%) and fixed fee (kr per year)
             return '<p class="groupttl">' + tr("Avgifter, ", "Fees, ") + esc(x.name) + "</p>" +
               slider("extra_" + x.key, tr("Extra årlig avgift", "Extra annual fee"), "extra_" + x.key, 0, 1.5, 0.05) +
@@ -753,13 +756,13 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
       "The SLR on " + rule.slrDate.en + " (Swedish National Debt Office) sets the " + s.taxYear + " tax: fixed at " + formatPercent(rule.slr, 2) + ". With " + formatPercent(s.slrFirst, 2) + " the standard rate is " + formatPercent(schFirst, 2) + " and the tax " + formatPercent(schFirst * TAX_RATE, 3) + ".")) +
       (official ? "" : ' <button type="button" class="linkbtn" id="slr-reset">' + tr("Återställ", "Reset") + "</button>");
     if (!official) $("slr-reset").onclick = function () { state.slrFirst = rule.slr; syncInputs(); render(); };
-    $("fri-hint").textContent = tr(
+    if ($("fri-hint")) $("fri-hint").textContent = tr(
       "Kapitalunderlag upp till denna nivå är skattefritt, per person och för ISK och KF tillsammans. Gäller från 2026 (" + formatSek(RULES[2026].fri) + "); 2025 var nivån " + formatSek(RULES[2025].fri) + ".",
       "Capital base up to this level is tax-free, per person and for ISK and KF together. Applies from 2026 (" + formatSek(RULES[2026].fri) + "); in 2025 the level was " + formatSek(RULES[2025].fri) + ".");
-    $("fundShare-hint").textContent = tr(
+    if ($("fundShare-hint")) $("fundShare-hint").textContent = tr(
       "Fonddelen beskattas som fondkontot: schablonintäkt 0,4 % av värdet den 1 januari × 30 %, ingen utdelning. Insättningarna delas " + Math.round(100 - s.fundShare) + " % aktier / " + Math.round(s.fundShare) + " % fonder, utan ombalansering. 100 % = bara fonder.",
       "The fund part is taxed like the fund account: standard income 0.4% of the value on 1 January × 30%, no dividends. Deposits are split " + Math.round(100 - s.fundShare) + "% shares / " + Math.round(s.fundShare) + "% funds, without rebalancing. 100% = funds only.");
-    $("other-hint").textContent = tr(
+    if ($("other-hint")) $("other-hint").textContent = tr(
       "Kapital du redan har på andra ISK/KF använder den skattefria nivån först. I jämförelsen får varje sparform annars hela nivån.",
       "Capital you already hold on other ISK/KF uses the tax-free level first. Otherwise each saving form gets the whole level in the comparison.");
     o.forEach(function (x) {   // fixed fee per form: what it is, and its weight against a year's saving
@@ -2412,7 +2415,7 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
       if (document.activeElement !== input) input.value = groupDigits(String(s[k]));
     });
     qa("input[type=checkbox][data-key]").forEach(function (c) { c.checked = !!s[c.dataset.key]; });
-    $("fri").disabled = !s.useFri;
+    if ($("fri")) $("fri").disabled = !s.useFri;
     qa("[data-seg]").forEach(function (b) { b.classList.toggle("active", String(s[b.dataset.seg]) === b.dataset.val); });
     qa(".chip[data-years]").forEach(function (b) { b.classList.toggle("active", Number(b.dataset.years) === s.years); });
     YEAR_INPUTS.forEach(function (id) { if (document.activeElement !== $(id)) $(id).value = String(s.years); });

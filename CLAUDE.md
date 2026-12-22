@@ -620,6 +620,8 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 - Expected return default 6,5 % (owner, Dec 2026: Pensionsmyndigheten's prognosis standard; was 7 %). Fees per form under More settings, one
   group per CHOSEN form: extra annual fee `extra_<kind>` (%) and fixed fee `fixed_<kind>` (kr/yr, ÷ 12 monthly, from every part in proportion to
   its value; not deductible, so the cost basis goes down too — matters for fondkonto/depå). The note's ISK-vs-KF growth figure follows `ret` (`qUp`)
+  More settings shows only the chosen forms' groups (`ikSel` / `ikTtl` in `buildUI`): the tax-free level group with ISK or KF (title names
+  the chosen ones), the depå group with depå; hint writers and `syncInputs` skip missing fields
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
