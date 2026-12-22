@@ -1741,17 +1741,14 @@ h2 + details.fold { margin: -6px 0 12px; }
       }
 
       // stats
-      var lr = c.lv[i], vals = [lvN].concat(F.map(function (f) { return c.alt[f.key][i].net; })), mx = Math.max.apply(null, vals);
+      var vals = [lvN].concat(F.map(function (f) { return c.alt[f.key][i].net; })), mx = Math.max.apply(null, vals);
       var beShort = !be0.first ? "–" : be0.cross.length
         ? tr("Break-even år " + be0.cross[0].year + " (" + (s.taxYear + be0.cross[0].year - 1) + ")", "Break-even year " + be0.cross[0].year + " (" + (s.taxYear + be0.cross[0].year - 1) + ")")
         : be0.first > 0 ? tr("Leder från första året", "Leads from the first year") : tr("Ingen break-even inom " + MAX_YEARS + " år", "No break-even within " + MAX_YEARS + " years");
       $("stats").innerHTML =
-        tile(LV_COLOR, tr("Löneväxling", "Salary exchange"), formatSek(lvN), c.any && lvN >= mx - 0.5,
-          [tr("Före inkomstskatt ", "Before income tax ") + formatSek(lr.closing), tr("Avkastningsskatt ", "Yield tax ") + formatSek(lr.cumTax)]) +
+        tile(LV_COLOR, tr("Löneväxling", "Salary exchange"), formatSek(lvN), c.any && lvN >= mx - 0.5, []) +
         F.map(function (f, j) {
-          var rr = c.alt[f.key][i];
-          return tile(f.color, f.name, formatSek(vals[j + 1]), c.any && vals[j + 1] >= mx - 0.5,
-            [tr("Sparat netto ", "Saved net ") + formatSek(rr.cumDep), tr("Skatt ", "Tax ") + formatSek(rr.totalTax)]);
+          return tile(f.color, f.name, formatSek(vals[j + 1]), c.any && vals[j + 1] >= mx - 0.5, []);   // the value after tax only (owner, Dec 2026)
         }).join("") +
         tile(DEP_COLOR, tr("Skillnad mot ", "Difference vs ") + fb.name, c.any ? formatSignedSek(diff) : "–", false, c.any ? [beShort] : []);
 
@@ -1867,11 +1864,13 @@ h2 + details.fold { margin: -6px 0 12px; }
         "The capital's value on 31 December of the last year, after income tax on payout (salary exchange) and yield tax" + (F.some(function (f) { return f.key === "fond" || f.key === "depa"; }) ? " and sale tax (fund and custody accounts)" : "") + ". Highlighted = most. Click a row to choose that horizon.");
       $("h-thead").innerHTML = [tr("Horisont", "Horizon"), tr("Löneväxling", "Salary exchange")]
         .concat(F.map(function (f) { return f.name; }))
+        .concat([F.length > 1 ? tr("Löneväxling mot bästa", "Salary exchange vs best") : tr("Löneväxling mot ", "Salary exchange vs ") + F[0].name])
         .map(function (h) { return '<th scope="col">' + esc(h) + "</th>"; }).join("");
       $("h-tbody").innerHTML = hs.map(function (h) {
         var j = h - 1, vs = [lvNetAt(c, v0, j)].concat(F.map(function (f) { return c.alt[f.key][j].net; })), top = Math.max.apply(null, vs);
         return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td>" +
-          vs.map(function (x) { return '<td class="' + (c.any && x >= top - 0.5 ? "best" : "") + '">' + num.format(Math.round(x)) + "</td>"; }).join("") + "</tr>";
+          vs.map(function (x) { return '<td class="' + (c.any && x >= top - 0.5 ? "best" : "") + '">' + num.format(Math.round(x)) + "</td>"; }).join("") +
+          "<td>" + esc(c.any ? formatSignedSek(vs[0] - Math.max.apply(null, vs.slice(1))) : "–") + "</td></tr>";
       }).join("");
       Array.prototype.forEach.call($("h-tbody").querySelectorAll("tr"), function (tr_) {
         tr_.onclick = function () { state.years = Number(tr_.dataset.years); syncInputs(); render(); };

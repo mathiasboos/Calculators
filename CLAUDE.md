@@ -748,6 +748,9 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
   olika horisonter"; the matrix sub-text says the amounts are the total difference after N years
 - (standalone, owner Dec 2026) The "ISK eller kapitalförsäkring?" card (`renderIk`, `#ik`) was removed; the bullets about it below
   describe the earlier version. The year table and CSV still carry each form's capital base
+- (owner, Dec 2026) The top tiles show only the value after tax (no "Före inkomstskatt" / "Avkastningsskatt" / "Sparat netto" /
+  "Skatt" lines; the difference tile keeps its break-even line). The horizon table ends with "Löneväxling mot bästa" / "mot <form>"
+  (salary exchange − the best chosen form), as the payout table
 - (standalone, owner Dec 2026) The horizon table has no "Avstått brutto/netto" columns and there is no Break-even card; break-even
   still shows in the verdict, the difference tile and the chart's vertical marks (the year table and CSV keep the given-up totals)
 - The bonus exchange (`lvBonus`, `lvBonusMonth`) as in the tab; here also in the "Skatt nu eller skatt sen?" rows (bandMode forces the bonus
