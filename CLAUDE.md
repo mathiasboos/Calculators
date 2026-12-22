@@ -637,7 +637,18 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
   the combined gain at sale. 100 % funds + any `div` = the fondkonto exactly (checked). Losses are not offset
-- First year uses the official SLR of the selected year (editable), later years the user's average (default 2,50 %)
+- One SLR field only (owner, Dec 2026): every year uses the user's average `slrMean` (default 2,50 %); the "Statslåneränta första
+  året" fields were removed on all tabs. `simulate` still takes `p.slrFirst` when given — only the Skattejämförelse's first-year
+  check passes each year's official `RULES[y].slr`
+- Rikatillsammans' ISK/KF/AF calculator gives ~1,2 % more after 20 years because it compounds the return as r/12 per month
+  (5 % → 5,12 % a year); with that convention our ISK equals theirs to the krona (2 000 kr/month, 5 %, 20 y: 796 377). The owner
+  chose to keep the effective yearly return (Dec 2026). Their KF taxes the base as 1 Jan value + half of the year's premiums
+  (ours: + H1 premiums + ½ H2, Skatteverket's rule), so KF differs by ~0,1 %
+- Slider + box (owner, Dec 2026, as rikatillsammans): every setting on all three tabs (and the standalone salary exchange page)
+  is a range on the left and a box on the right where the value is typed (`slider` boxes `#<id>-out` with `data-box`,
+  `boxFmt`/`stepDec`; kronor/percent fields get a range `#<id>-rng` from `SL_RANGE` = [min, max, step] instead of the ± buttons;
+  a typed value outside the range is kept). The savings goal keeps its ± buttons (it can be empty). `regular`'s range follows
+  per month / per year (max 20 000 / 240 000)
 - Savings goal (`state.goal`, as in Ränta på ränta): empty = the field follows the highest value after tax; typed =
   goal mode — `requiredSaving(kind, years, goal)` bisects each form's regular saving (per month or per year, as chosen)
   so its value after tax at the horizon equals the goal; every form is then simulated with its own saving (`req`), the
@@ -685,13 +696,9 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   - `simulateLv`: monthly like `simulate`, fee = `fee` + `extra_lv` (%) plus the fixed fee per contract `lvFixed` (kr per year,
     default 0, taken as ÷ 12 each month after the % fee, capped by the value; field `#lv-fixed` / `#lvFixed` under More settings,
     hint = its share of a year's premiums), yield tax at year end = value on 1 January × 15 % ×
-    max(average SLR of the year before, 0,5 %) — first year `lvSlrAvg`, later years `slrMean`
-  - first-year SLRs of the comparison: `lvSlrAvg` (pension insurance) and `lvSlrFirst` (ISK/KF; the tab's OWN key, passed to
-    the ISK/KF side as `q.slrFirst` in `lvCalc`, so the Sparkalkyl keeps its official `slrFirst`) both default to
-    `SLR_LV_DEFAULT` 2,50 %, the same as `slrMean` — the owner asked for one rate for both (Dec 2026). The hints show the year's
-    official value (`RULES[y].slr` / `.slrAvg`) with an "Använd x %" button and "Återställ 2,50 %"; a year switch moves a field
-    only while it sits on the old year's official value. With the defaults nothing moves: the insurance is empty on 1 January
-    of year 1 and the ISK/KF base is under the tax-free level
+    max(`slrMean`, 0,5 %) every year
+  - one SLR for every year (`slrMean`, default 2,50 %) on both sides; the first-year fields `lvSlrAvg` / `lvSlrFirst` were removed
+    (owner, Dec 2026). With the defaults the first year pays no tax anyway (empty insurance, ISK/KF base under the level)
   - the ISK/KF side is the existing `simulate` with start 0 and `regular` = the net amount monthly (fribelopp and `other` apply)
   - Bonusväxling (owner, Dec 2026): `lvBonus` = a bonus exchanged once a year (gross, default 0 = off) paid at the start of month
     `lvBonusMonth` (0 = January, default 2 = March; select shown only while the bonus is > 0). It sits on top of the yearly salary:
@@ -725,7 +732,7 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 The MASTER of the Löneväxling tab above (`tools/sync_lv_tab.py` copies it into "Savings Account Comparison.html"; the SEB copy
 follows via `make_seb_savings.py`), same UI, SV/EN toggle and Pensionslyft header. Items below marked (standalone) were first made
 here (owner's 12-point list, Dec 2026) and are in the tab too since the sync script. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
-incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
+incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.slrMean`), `lvCross`, `lvBeSentence`; `simulate` is
 the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone, no new options and the same
 return the values equal the tab's (at 7 %: LV 675 768, ISK 464 572). Default return here is 6,5 % (owner, Dec 2026:
 Pensionsmyndigheten's prognosis standard; the Sparkalkyl has used 6,5 % too since Dec 2026): LV 638 840, ISK 439 750.
@@ -777,7 +784,7 @@ Figures quoted further down for this file were taken at 7 % and 2 000 kr.
 - One payout tax (`lvPay`), kommun list + own value (`lvMun`/`lvKommun`), the fixed fee per contract (`lvFixed`), the KF extra fee (`extra_kf`) and the tax-free
   level field (`fri`, `useFri`) under More settings
 - More settings shows only the groups of the chosen forms (owner, Dec 2026): the ISK/KF group (`#ik-ttl`, title "ISK" / "Kapitalförsäkring" /
-  both; `slrFirst`, `useFri`, `fri`, `other`) only with ISK or KF chosen, `extra_kf` / `kfFixed` only with KF, the depå group only with depå
+  both; `useFri`, `fri`, `other`) only with ISK or KF chosen, `extra_kf` / `kfFixed` only with KF, the depå group only with depå
 - Depå fixed fee `depaFixed` (kr/yr, owner Dec 2026): in `simulate` and `wdEnd` like `kfFixed` (÷ 12 monthly, indexed with `feeIndex`), taken
   from the share and fund parts in proportion to their value; NOT deductible, so the cost basis goes down by the same amount (sale tax unchanged).
   Zeroed in the "nf" runs, so it lands in the fees row (300 kr/yr, 20 y, defaults: depå −9 760 kr after tax, fees row −11 953 → −2 194)
