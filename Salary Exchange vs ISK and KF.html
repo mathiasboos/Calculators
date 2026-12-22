@@ -1511,9 +1511,17 @@ h2 + details.fold { margin: -6px 0 12px; }
   document.querySelectorAll(".lang-btn").forEach(function (b) { b.addEventListener("click", function () { setLang(b.dataset.lang); }); });
   applyStatic();
   buildUI();
+  // Redraw on the next frame, not inside the observer callback: changing the layout there makes the browser report
+  // "ResizeObserver loop completed with undelivered notifications", which some viewers show as "Script error.".
+  var rzPending = false;
   new ResizeObserver(function () {
-    var w = $("plot").clientWidth;
-    if (w !== shown && last) { shown = w; draw(last); if (wdLast && !$("wd").hidden) draw(wdLast); }
+    if (rzPending) return;
+    rzPending = true;
+    requestAnimationFrame(function () {
+      rzPending = false;
+      var w = $("plot").clientWidth;
+      if (w !== shown && last) { shown = w; draw(last); if (wdLast && !$("wd").hidden) draw(wdLast); }
+    });
   }).observe($("app"));
 })();
 </script>

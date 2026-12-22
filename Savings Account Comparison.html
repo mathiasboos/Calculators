@@ -2527,11 +2527,19 @@ h2 + details.fold { margin: -6px 0 12px; }
   applyStatic();
   buildUI();
   shown = $("plot").clientWidth;
+  // Redraw on the next frame, not inside the observer callback: changing the layout there makes the browser report
+  // "ResizeObserver loop completed with undelivered notifications", which some viewers show as "Script error.".
+  var rzPending = false;
   resizeObs = new ResizeObserver(function () {
-    if (!$("taxpage").hidden) { renderYears(); return; }
-    if (!$("lvpage").hidden) { lvTab.resize(); return; }
-    var w = $("plot").clientWidth;
-    if (w !== shown && last) { shown = w; draw(last); }
+    if (rzPending) return;
+    rzPending = true;
+    requestAnimationFrame(function () {
+      rzPending = false;
+      if (!$("taxpage").hidden) { renderYears(); return; }
+      if (!$("lvpage").hidden) { lvTab.resize(); return; }
+      var w = $("plot").clientWidth;
+      if (w !== shown && last) { shown = w; draw(last); }
+    });
   });
   resizeObs.observe($("plot"));
   resizeObs.observe($("yc-plot"));
