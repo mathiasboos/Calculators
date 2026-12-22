@@ -628,6 +628,10 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   form-chip hints, `h-sub`, `yc-sub` and `yc-mine` sit behind a "Förklaring" arrow (`fold` / `hintBox`), the note's h3 sections fold
   (`foldNote`). Open state in `foldOpen`, keys prefixed `c-` (the tab has its own `foldOpen`, scoped to `#lvpage`). The verdict sub-line
   and the chart caption stay visible, as in the tab
+- Payout card "Uttag per månad efter skatt" (`#wd`, owner Dec 2026, as the Löneväxling tab's): `wdEnd` / `wdSolve` / `wdAll` / `renderWd`,
+  start = each form's value after tax at the horizon (`sims[k][n-1].net`), drawn monthly to 0 over N years by bisection with return, % and fixed
+  fees and the yearly tax continuing (`slrMean`, fri applies; fondkonto/depå: sale tax already taken at the horizon). Rows 5–30 y + own `wdYears`
+  (1–50), last column "Bäst mot näst bäst", chart 5–40 y (`wdLast`). Defaults 25 y: ISK 8 338 / KF 8 343 kr per month (checked independently)
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
