@@ -617,6 +617,11 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 - Both: schablonränta = max(SLR + 1 pp, 1,25 %), × 30 %. Skattefri grundnivå (`fri`) applies to the combined
   ISK + KF base; "Annat sparande på ISK/KF" (`other`) uses it first, otherwise each form gets the whole level
 - Fondkonto: 0,4 % schablonintäkt on the value on 1 Jan × 30 %, plus 30 % on the gain at sale
+- Expected return default 6,5 % (owner, Dec 2026: Pensionsmyndigheten's prognosis standard; was 7 %). Fees per form under More settings, one
+  group per CHOSEN form: extra annual fee `extra_<kind>` (%) and fixed fee `fixed_<kind>` (kr/yr, ÷ 12 monthly, from every part in proportion to
+  its value; not deductible, so the cost basis goes down too — matters for fondkonto/depå). The note's ISK-vs-KF growth figure follows `ret` (`qUp`)
+  More settings shows only the chosen forms' groups (`ikSel` / `ikTtl` in `buildUI`): the tax-free level group with ISK or KF (title names
+  the chosen ones), the depå group with depå; hint writers and `syncInputs` skip missing fields
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
@@ -648,7 +653,7 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 - Third page tab "Löneväxling" (`state.page` "lv", hash `#lonevaxling`, `#lvpage`). ⚠ Since Dec 2026 the tab is GENERATED: the code
   between the `LV-TAB` markers is "Salary Exchange vs ISK and KF.html" (engine + UI, state → end of `bind()`) copied by
   `python3 tools/sync_lv_tab.py` into a closure `lvTab` (`build` / `show` / `resize`) with its OWN state — the tab no longer shares
-  year, horizon, return, fee etc. with the Sparkalkyl (return 6,5 % there, 7 % in the Sparkalkyl). Every id gets the prefix `lv-`
+  year, horizon, return, fee etc. with the Sparkalkyl (both default to 6,5 % since Dec 2026). Every id gets the prefix `lv-`
   and its queries are limited to `#lvpage`; the master's own `syncInputs` / `bind` use `qa()`, which skips `#lvpage`. The tab uses
   the master's RULES / constants / formatting (not copied), so a rule change goes in BOTH files. Never edit the block by hand: change
   the standalone page, run the sync script, then `make_seb_savings.py`, and commit all three files. The tab's CSS for the new cards
@@ -712,7 +717,7 @@ here (owner's 12-point list, Dec 2026) and are in the tab too since the sync scr
 incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
 the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone, no new options and the same
 return the values equal the tab's (at 7 %: LV 675 768, ISK 464 572). Default return here is 6,5 % (owner, Dec 2026:
-Pensionsmyndigheten's prognosis standard; the tab keeps 7 %, shared with the Sparkalkyl): LV 638 840, ISK 439 750.
+Pensionsmyndigheten's prognosis standard; the Sparkalkyl has used 6,5 % too since Dec 2026): LV 638 840, ISK 439 750.
 Default exchange 1 000 kr/month (owner, Dec 2026; was 2 000 kr): LV 319 420, ISK 221 442, +97 978 after 20 years.
 Figures quoted further down for this file were taken at 7 % and 2 000 kr.
 - (standalone) Forms: chips "Jämför med" (`.formchip`, `state.forms`, ISK only at the start, at least one); `KINDS` are always
