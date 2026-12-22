@@ -644,6 +644,8 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   (5 % → 5,12 % a year); with that convention our ISK equals theirs to the krona (2 000 kr/month, 5 %, 20 y: 796 377). The owner
   chose to keep the effective yearly return (Dec 2026). Their KF taxes the base as 1 Jan value + half of the year's premiums
   (ours: + H1 premiums + ½ H2, Skatteverket's rule), so KF differs by ~0,1 %
+- The KF / pension insurance extra % fee is labelled "Försäkringsavgift rörlig per år, kapitalförsäkring / pensionsförsäkring"
+  on every tab (owner, Dec 2026; was "Extra årlig avgift", which ISK / fondkonto / depå keep)
 - Slider + box (owner, Dec 2026, as rikatillsammans): every setting on all three tabs (and the standalone salary exchange page)
   is a range on the left and a box on the right where the value is typed (`slider` boxes `#<id>-out` with `data-box`,
   `boxFmt`/`stepDec`; kronor/percent fields get a range `#<id>-rng` from `SL_RANGE` = [min, max, step] instead of the ± buttons;
