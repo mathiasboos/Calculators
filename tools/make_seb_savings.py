@@ -49,6 +49,11 @@ COLOURS = [
     ('color: "#a8503a"', 'color: "#ff5b30"'),
     # salary exchange (Löneväxling tab): black, apart from the four greens/blue/red of the saving forms
     ('var LV_COLOR = "#6b4c9a"', 'var LV_COLOR = "#000000"'),
+    # Löneväxling tab, "Skatt nu eller skatt sen?": cells where salary exchange (black) / the saving form (dark green) gives the most
+    ("rgba(107, 76, 154, 0.13)", "rgba(0, 0, 0, 0.07)"),
+    ("rgba(161, 129, 66, 0.18)", "rgba(0, 93, 53, 0.12)"),
+    ("rgba(107,76,154,0.35)", "rgba(0,0,0,0.25)"),
+    ("rgba(161,129,66,0.4)", "rgba(0,93,53,0.35)"),
     # capital invested / goal line, chart grid and cursor
     ("#8a94a0", "#7f7f7f"),
     ('"#e7e5e0"', '"#dfdfdf"'),

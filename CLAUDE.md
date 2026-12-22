@@ -645,9 +645,17 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   deposit weighting 62,5 % vs 75 % favours ISK) and prints both taxes for the current inputs
 - Verify every December: `RULES` — SLR 30 Nov (Riksgälden: 2024 = 1,96 %, 2025 = 2,55 %, 2026 = 2,88 %) and the tax-free level
   (150 000 kr in 2025, 300 000 kr in 2026 and 2027); add the next year to `RULES` (year buttons follow)
-- Third page tab "Löneväxling" (`state.page` "lv", hash `#lonevaxling`, `#lvpage`, `buildLvPage` / `renderLv` / `renderLvNote`):
-  salary exchange into a pension insurance vs saving the same money after income tax on ISK / KF (/ fondkonto / depå, chips
-  `data-lvform` → `state.lvForms`), the owner's Löneväxling.xlsx ("Lvxl vs ISK 300tkr") made interactive. `lvCalc()`:
+- Third page tab "Löneväxling" (`state.page` "lv", hash `#lonevaxling`, `#lvpage`). ⚠ Since Dec 2026 the tab is GENERATED: the code
+  between the `LV-TAB` markers is "Salary Exchange vs ISK and KF.html" (engine + UI, state → end of `bind()`) copied by
+  `python3 tools/sync_lv_tab.py` into a closure `lvTab` (`build` / `show` / `resize`) with its OWN state — the tab no longer shares
+  year, horizon, return, fee etc. with the Sparkalkyl (return 6,5 % there, 7 % in the Sparkalkyl). Every id gets the prefix `lv-`
+  and its queries are limited to `#lvpage`; the master's own `syncInputs` / `bind` use `qa()`, which skips `#lvpage`. The tab uses
+  the master's RULES / constants / formatting (not copied), so a rule change goes in BOTH files. Never edit the block by hand: change
+  the standalone page, run the sync script, then `make_seb_savings.py`, and commit all three files. The tab's CSS for the new cards
+  sits at the end of the master's `<style>` ("Löneväxling tab"). The description below is of the shared engine (the standalone's
+  names; the old tab's `buildLvPage` / `renderLv` / `state.lvForms` / `lvChart` are gone).
+  Salary exchange into a pension insurance vs saving the same money after income tax on ISK / KF (/ fondkonto / depå),
+  the owner's Löneväxling.xlsx ("Lvxl vs ISK 300tkr") made interactive. `lvCalc()`:
   - premium = exchanged gross X × (1 + `lvUplift`), default `LV_UPLIFT` = 1,3142 / 1,2426 − 1 = 5,762 % (arbetsgivaravgift
     `AG_PCT` vs särskild löneskatt `SLP_PCT`, as Salary_Exchange.html)
   - the alternative saves the net salary given up: X − X × kommunalskatt − 20 % × the part of [S − X, S] above the brytpunkt
@@ -698,14 +706,15 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
 
 ### Salary Exchange vs ISK and KF.html — salary exchange vs ISK and kapitalförsäkring
 
-Standalone version of the Löneväxling tab above, same UI, SV/EN toggle and Pensionslyft header. Since Dec 2026 (owner's
-12-point list) it has gone further than the tab — the items below marked (standalone) are NOT in the master tab / SEB copy
-yet; port them by hand if asked. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
+The MASTER of the Löneväxling tab above (`tools/sync_lv_tab.py` copies it into "Savings Account Comparison.html"; the SEB copy
+follows via `make_seb_savings.py`), same UI, SV/EN toggle and Pensionslyft header. Items below marked (standalone) were first made
+here (owner's 12-point list, Dec 2026) and are in the tab too since the sync script. Engine COPIED from "Savings Account Comparison.html" and extended: `RULES`, the lv constants
 incl. `SLR_LV_DEFAULT`, `simulateLv`, `lvCalc` (here `p.slrFirst = s.lvSlrFirst`), `lvCross`, `lvBeSentence`; `simulate` is
 the full four-form copy (`p.monthly` = the net salary given up, no lump sum). With ISK alone, no new options and the same
 return the values equal the tab's (at 7 %: LV 675 768, ISK 464 572). Default return here is 6,5 % (owner, Dec 2026:
 Pensionsmyndigheten's prognosis standard; the tab keeps 7 %, shared with the Sparkalkyl): LV 638 840, ISK 439 750.
-Figures quoted further down for this file were taken at 7 %.
+Default exchange 1 000 kr/month (owner, Dec 2026; was 2 000 kr): LV 319 420, ISK 221 442, +97 978 after 20 years.
+Figures quoted further down for this file were taken at 7 % and 2 000 kr.
 - (standalone) Forms: chips "Jämför med" (`.formchip`, `state.forms`, ISK only at the start, at least one); `KINDS` are always
   simulated, `FORMS()` = the chosen ones drive display; `bestAt` = best chosen form. Depå sliders (`div`, `fundShare`) show only
   with depå chosen. The ISK/KF card (`renderIk`) always shows both plus a salary exchange column (base = value on 1 Jan,
@@ -719,6 +728,11 @@ Figures quoted further down for this file were taken at 7 %.
   taxIn +2 400, uplift +600 (the old 3-row split showed 2 520 / 480: tax on the value incl. top-up), both yield tax rows 0. An earlier
   version split fri/ytax against an ISK WITHOUT the level, which showed −63 / +63 when nobody paid tax; the owner found it confusing.
   Defaults (6,5 %, 20 y): up to 300 000 −17 171, above +2 624. Header "Löneväxling jämfört mot"
+  Changed Dec 2026 (owner: the insurance pays the fee on the whole premium, ISK only on the net): fees are now the REAL ones on each
+  side, fees = (lv − lvnf) − (form − nf), and every other row is counted without fees: fri = lvnnf − lvnnffri, ytax = lvnnffri − nf,
+  taxIn = lvgnf − lvnnf, uplift = lvnf − lvgnf (new runs "lvnf" = real premiums without fees, "lvgnf" = gross without fees). Still adds up
+  exactly. Shown as ONE row "Avgifter" (owner: a split into two rows, `feesLv` = lv − lvnf and `feesF` = nf − form, was tried and
+  rejected); `lvParts` still returns both parts. Defaults (1 000 kr, 6,5 %, 20 y, ISK): fees −17 300 + 8 158 = −9 142, up to 300 000 −9 116, taxIn +242 522, uplift +26 669, payout −152 955 = +97 978
 - (standalone) Employer top-up `lvUplift` is a typed % field (`pctField`, ± 0,1, max 50) instead of a slider; a visible line under it
   (`#uplift-def`) names the cost-neutral 5,76 % with a "Använd" button (only re-rendered when its text changes, so a click after the
   field's blur still lands)
