@@ -622,6 +622,8 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   its value; not deductible, so the cost basis goes down too — matters for fondkonto/depå). The note's ISK-vs-KF growth figure follows `ret` (`qUp`)
   More settings shows only the chosen forms' groups (`ikSel` / `ikTtl` in `buildUI`): the tax-free level group with ISK or KF (title names
   the chosen ones), the depå group with depå; hint writers and `syncInputs` skip missing fields
+- "Bäst vid olika sparhorisonter" has a last column with two or more chosen forms (`gapCol` / `gapCell`): "Bäst mot näst bäst" = best − runner-up
+  value after tax; in goal mode "Bäst sparar mindre" = runner-up − lowest saving (owner, Dec 2026, like the Löneväxling tab's "mot bästa")
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on

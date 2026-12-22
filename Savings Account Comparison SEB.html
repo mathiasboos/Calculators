@@ -823,23 +823,32 @@ header.seb-top .seb-bar { display: grid; grid-template-columns: 1fr auto 1fr; al
     var hs = HORIZONS.slice();
     if (hs.indexOf(n) < 0) { hs.push(n); hs.sort(function (a, b) { return a - b; }); }
     $("h-sub").textContent = goalMode
-      ? tr("Sparande (" + perTxt() + ") som krävs för att nå " + formatSek(s.goal) + " efter skatt. Markerat = lägst. Klicka på en rad för att välja den horisonten.",
-           "Saving (" + perTxt() + ") needed to reach " + formatSek(s.goal) + " after tax. Highlighted = lowest. Click a row to choose that horizon.")
-      : tr("Värde efter skatt om du säljer allt vid horisontens slut. Markerat = bäst. Klicka på en rad för att välja den horisonten.",
-           "Value after tax if you sell everything at the end of the horizon. Highlighted = best. Click a row to choose that horizon.");
+      ? tr("Sparande (" + perTxt() + ") som krävs för att nå " + formatSek(s.goal) + " efter skatt. Markerat = lägst" + (o.length > 1 ? ", sista kolumnen = hur mycket mindre den bästa kräver än den näst bästa" : "") + ". Klicka på en rad för att välja den horisonten.",
+           "Saving (" + perTxt() + ") needed to reach " + formatSek(s.goal) + " after tax. Highlighted = lowest" + (o.length > 1 ? ", last column = how much less the best needs than the runner-up" : "") + ". Click a row to choose that horizon.")
+      : tr("Värde efter skatt om du säljer allt vid horisontens slut. Markerat = bäst" + (o.length > 1 ? ", sista kolumnen = hur mycket mer den bästa ger än den näst bästa" : "") + ". Klicka på en rad för att välja den horisonten.",
+           "Value after tax if you sell everything at the end of the horizon. Highlighted = best" + (o.length > 1 ? ", last column = how much more the best gives than the runner-up" : "") + ". Click a row to choose that horizon.");
+    // last column (two or more forms): how far ahead the best form is of the runner-up, as "Löneväxling mot bästa" in the salary exchange tab
+    var gapCol = o.length > 1;
+    var gapCell = function (vals, low) {
+      var v = vals.slice().sort(function (a, b) { return low ? a - b : b - a; });
+      return "<td>" + esc(formatSignedSek(low ? v[1] - v[0] : v[0] - v[1])) + "</td>";
+    };
     $("h-thead").innerHTML = "<th scope=\"col\">" + tr("Horisont", "Horizon") + "</th>" + (goalMode ? "" : "<th scope=\"col\">" + tr("Insatt", "Invested") + "</th>") +
-      o.map(function (x) { return '<th scope="col">' + esc(x.name) + "</th>"; }).join("");
+      o.map(function (x) { return '<th scope="col">' + esc(x.name) + "</th>"; }).join("") +
+      (gapCol ? '<th scope="col">' + (goalMode ? tr("Bäst sparar mindre", "Best saves less") : tr("Bäst mot näst bäst", "Best vs runner-up")) + "</th>" : "");
     if (goalMode) $("h-tbody").innerHTML = hs.map(function (h) {
       var need = {};
       o.forEach(function (x) { need[x.key] = h === n ? req[x.key] : requiredSaving(x.key, h, s.goal); });
       var bk = pickBest(function (k) { return need[k]; }, true);
       return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td>" +
-        o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(need[x.key])) + "</td>"; }).join("") + "</tr>";
+        o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(need[x.key])) + "</td>"; }).join("") +
+        (gapCol ? gapCell(o.map(function (x) { return need[x.key]; }), true) : "") + "</tr>";
     }).join("");
     else $("h-tbody").innerHTML = hs.map(function (h) {
       var bk = bestKeys(h - 1);
       return '<tr data-years="' + h + '"' + (h === n ? ' class="cur"' : "") + "><td>" + esc(yearsTxt(h)) + " (" + (s.taxYear + h - 1) + ")</td><td>" + num.format(Math.round(sims.isk[h - 1].cumDep)) + "</td>" +
-        o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(sims[x.key][h - 1].net)) + "</td>"; }).join("") + "</tr>";
+        o.map(function (x) { return '<td class="' + (bk.indexOf(x.key) >= 0 ? "best" : "") + '">' + num.format(Math.round(sims[x.key][h - 1].net)) + "</td>"; }).join("") +
+        (gapCol ? gapCell(o.map(function (x) { return sims[x.key][h - 1].net; }), false) : "") + "</tr>";
     }).join("");
     Array.prototype.forEach.call($("h-tbody").querySelectorAll("tr"), function (tr_) {
       tr_.onclick = function () { state.years = Number(tr_.dataset.years); syncInputs(); render(); };
