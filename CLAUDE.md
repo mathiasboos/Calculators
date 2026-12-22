@@ -632,6 +632,7 @@ yearly taxes taken from the account at year end. Start year 2025, 2026 or 2027 (
   start = each form's value after tax at the horizon (`sims[k][n-1].net`), drawn monthly to 0 over N years by bisection with return, % and fixed
   fees and the yearly tax continuing (`slrMean`, fri applies; fondkonto/depå: sale tax already taken at the horizon). Rows 5–30 y + own `wdYears`
   (1–50), last column "Bäst mot näst bäst", chart 5–40 y (`wdLast`). Defaults 25 y: ISK 8 338 / KF 8 343 kr per month (checked independently)
+- The page intro (`#intro`) is folded by default behind "Om kalkylatorn" / "About the calculator" (`#intro-sum`, `details.introfold`; owner, Dec 2026)
 - Notariatdepå: two parts (buckets in `simulate`): shares — dividend yield `div` paid at year end, taxed 30 %, net
   reinvested (added to the cost basis) — and funds (`fundShare` %, default 0) taxed like the fondkonto (0,4 % of
   the fund part's value on 1 Jan × 30 %, no dividend). Deposits are split by `fundShare`, no rebalancing; 30 % on
